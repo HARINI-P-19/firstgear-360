@@ -1,0 +1,51 @@
+# One-command local stack (all on one machine). For the 3-machine setup see docs/TASK_ALLOCATION.md.
+#   docker compose up -d --build
+#   docker compose exec backend python -m scripts.seed
+# Optional local AI (CPU-only in Docker; on Machine 1 run Ollama natively for the GPU):
+#   docker compose --profile ai up -d && docker compose exec ollama ollama pull gemma3:4b
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: firstgear
+      POSTGRES_PASSWORD: firstgear
+      POSTGRES_DB: firstgear
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U firstgear"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    env_file: ./backend/.env.example
+    environment:
+      DATABASE_URL: postgresql+psycopg://firstgear:firstgear@db:5432/firstgear
+      OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
+      CORS_ORIGINS: http://localhost:3000
+      JWT_SECRET: ${JWT_SECRET:-docker-demo-secret-change-me-0123456789abcdef}
+      FLEET_INGEST_KEY: ${FLEET_INGEST_KEY:-dev-fleet-key}
+    depends_on:
+      db: { condition: service_healthy }
+    ports: ["8000:8000"]
+    volumes: [uploads:/app/uploads]
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:8000/api/v1}
+    depends_on: [backend]
+    ports: ["3000:3000"]
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ai"]
+    ports: ["127.0.0.1:11434:11434"]
+    volumes: [ollama:/root/.ollama]
+
+volumes:
+  pgdata:
+  uploads:
+  ollama:

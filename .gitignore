@@ -1,0 +1,19 @@
+# secrets
+.env
+.env.local
+backend/.env
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+backend/uploads/
+# node
+node_modules/
+.next/
+frontend/next-env.d.ts.bak
+*.tsbuildinfo
+# os/editor
+.DS_Store
+.vscode/
+.idea/
