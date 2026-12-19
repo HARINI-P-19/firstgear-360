@@ -1,0 +1,7765 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "FirstGear 360 API",
+  "description": "Intelligent Driving School Management & Adaptive Driving Intelligence Platform. Login via POST /api/v1/auth/login, then click Authorize and paste the token.",
+  "version": "1.0.0"
+ },
+ "paths": {
+  "/api/v1/auth/login": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Login",
+    "operationId": "login_api_v1_auth_login_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LoginIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TokenOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/auth/me": {
+   "get": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Me",
+    "operationId": "me_api_v1_auth_me_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MeOut"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/courses": {
+   "get": {
+    "tags": [
+     "courses"
+    ],
+    "summary": "List Courses",
+    "operationId": "list_courses_api_v1_courses_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/CourseOut"
+         },
+         "type": "array",
+         "title": "Response List Courses Api V1 Courses Get"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "courses"
+    ],
+    "summary": "Create Course",
+    "operationId": "create_course_api_v1_courses_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CourseIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CourseOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/courses/{course_id}": {
+   "patch": {
+    "tags": [
+     "courses"
+    ],
+    "summary": "Update Course",
+    "operationId": "update_course_api_v1_courses__course_id__patch",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "course_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Course Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CoursePatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CourseOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/students": {
+   "post": {
+    "tags": [
+     "students"
+    ],
+    "summary": "Register Student",
+    "operationId": "register_student_api_v1_students_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StudentIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StudentDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "students"
+    ],
+    "summary": "List Students",
+    "operationId": "list_students_api_v1_students_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 60
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Q"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 200,
+       "minimum": 1,
+       "default": 50,
+       "title": "Limit"
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0,
+       "title": "Offset"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/students/me": {
+   "get": {
+    "tags": [
+     "students"
+    ],
+    "summary": "My Profile",
+    "operationId": "my_profile_api_v1_students_me_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StudentDetail"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/students/{student_id}": {
+   "get": {
+    "tags": [
+     "students"
+    ],
+    "summary": "Get Student",
+    "operationId": "get_student_api_v1_students__student_id__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Student Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StudentDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "students"
+    ],
+    "summary": "Update Student",
+    "operationId": "update_student_api_v1_students__student_id__patch",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Student Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StudentPatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StudentDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/students/{student_id}/enrollments": {
+   "post": {
+    "tags": [
+     "students"
+    ],
+    "summary": "Enroll Student",
+    "operationId": "enroll_student_api_v1_students__student_id__enrollments_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Student Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EnrollIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EnrollmentOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/enrollments/{enrollment_id}": {
+   "get": {
+    "tags": [
+     "students"
+    ],
+    "summary": "Get Enrollment",
+    "operationId": "get_enrollment_api_v1_enrollments__enrollment_id__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "enrollment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Enrollment Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EnrollmentOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/enrollments/{enrollment_id}/extra-lessons": {
+   "post": {
+    "tags": [
+     "students"
+    ],
+    "summary": "Buy Extra",
+    "operationId": "buy_extra_api_v1_enrollments__enrollment_id__extra_lessons_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "enrollment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Enrollment Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ExtraLessonsIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EnrollmentOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/enrollments/{enrollment_id}/licence": {
+   "patch": {
+    "tags": [
+     "students"
+    ],
+    "summary": "Update Licence",
+    "operationId": "update_licence_api_v1_enrollments__enrollment_id__licence_patch",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "enrollment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Enrollment Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LicenceIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EnrollmentOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/licences/tracker": {
+   "get": {
+    "tags": [
+     "students"
+    ],
+    "summary": "Licence Tracker",
+    "description": "Learner's licence deadlines: expiry and earliest driving-test date (configurable rules).",
+    "operationId": "licence_tracker_api_v1_licences_tracker_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/enrollments": {
+   "get": {
+    "tags": [
+     "students"
+    ],
+    "summary": "List Enrollments",
+    "operationId": "list_enrollments_api_v1_enrollments_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "active_only",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": true,
+       "title": "Active Only"
+      }
+     },
+     {
+      "name": "vehicle_type",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Vehicle Type"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/enquiries": {
+   "post": {
+    "tags": [
+     "enquiries"
+    ],
+    "summary": "Create",
+    "operationId": "create_api_v1_enquiries_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EnquiryIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EnquiryOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "enquiries"
+    ],
+    "summary": "List Enquiries",
+    "operationId": "list_enquiries_api_v1_enquiries_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/EnquiryStatus"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     },
+     {
+      "name": "source",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/EnquirySource"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Source"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 500,
+       "minimum": 1,
+       "default": 100,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/enquiries/{enquiry_id}": {
+   "patch": {
+    "tags": [
+     "enquiries"
+    ],
+    "summary": "Update",
+    "operationId": "update_api_v1_enquiries__enquiry_id__patch",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "enquiry_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Enquiry Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EnquiryPatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EnquiryOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/enquiries/{enquiry_id}/convert": {
+   "post": {
+    "tags": [
+     "enquiries"
+    ],
+    "summary": "Convert",
+    "operationId": "convert_api_v1_enquiries__enquiry_id__convert_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "enquiry_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Enquiry Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StudentIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StudentDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/instructors": {
+   "get": {
+    "tags": [
+     "instructors"
+    ],
+    "summary": "List Instructors",
+    "operationId": "list_instructors_api_v1_instructors_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/InstructorOut"
+         },
+         "type": "array",
+         "title": "Response List Instructors Api V1 Instructors Get"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "instructors"
+    ],
+    "summary": "Create Instructor",
+    "operationId": "create_instructor_api_v1_instructors_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/InstructorIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InstructorOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/instructors/{instructor_id}": {
+   "patch": {
+    "tags": [
+     "instructors"
+    ],
+    "summary": "Update Instructor",
+    "operationId": "update_instructor_api_v1_instructors__instructor_id__patch",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "instructor_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Instructor Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/InstructorPatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InstructorOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/instructors/payroll": {
+   "post": {
+    "tags": [
+     "instructors"
+    ],
+    "summary": "Generate Payroll",
+    "description": "Instructor pay = completed lessons in the period x per-lesson pay.",
+    "operationId": "generate_payroll_api_v1_instructors_payroll_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PayrollIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/instructors/payroll/list": {
+   "get": {
+    "tags": [
+     "instructors"
+    ],
+    "summary": "List Payroll",
+    "operationId": "list_payroll_api_v1_instructors_payroll_list_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/instructors/payroll/{payment_id}/mark-paid": {
+   "post": {
+    "tags": [
+     "instructors"
+    ],
+    "summary": "Mark Paid",
+    "operationId": "mark_paid_api_v1_instructors_payroll__payment_id__mark_paid_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "payment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Payment Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/vehicles": {
+   "get": {
+    "tags": [
+     "vehicles"
+    ],
+    "summary": "List Vehicles",
+    "operationId": "list_vehicles_api_v1_vehicles_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/VehicleOut"
+         },
+         "type": "array",
+         "title": "Response List Vehicles Api V1 Vehicles Get"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "vehicles"
+    ],
+    "summary": "Create Vehicle",
+    "operationId": "create_vehicle_api_v1_vehicles_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/VehicleIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/VehicleOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/vehicles/{vehicle_id}": {
+   "patch": {
+    "tags": [
+     "vehicles"
+    ],
+    "summary": "Update Vehicle",
+    "operationId": "update_vehicle_api_v1_vehicles__vehicle_id__patch",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "vehicle_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Vehicle Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/VehiclePatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/VehicleOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/vehicles/{vehicle_id}/status": {
+   "post": {
+    "tags": [
+     "vehicles"
+    ],
+    "summary": "Set Status",
+    "operationId": "set_status_api_v1_vehicles__vehicle_id__status_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "vehicle_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Vehicle Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StatusIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/VehicleOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/vehicles/health": {
+   "get": {
+    "tags": [
+     "vehicles"
+    ],
+    "summary": "Fleet Health",
+    "operationId": "fleet_health_api_v1_vehicles_health_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/vehicles/{vehicle_id}/health": {
+   "get": {
+    "tags": [
+     "vehicles"
+    ],
+    "summary": "Vehicle Health Detail",
+    "operationId": "vehicle_health_detail_api_v1_vehicles__vehicle_id__health_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "vehicle_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Vehicle Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/vehicles/{vehicle_id}/maintenance": {
+   "post": {
+    "tags": [
+     "vehicles"
+    ],
+    "summary": "Add Maintenance",
+    "operationId": "add_maintenance_api_v1_vehicles__vehicle_id__maintenance_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "vehicle_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Vehicle Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MaintenanceIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/vehicles/{vehicle_id}/incident": {
+   "post": {
+    "tags": [
+     "vehicles"
+    ],
+    "summary": "Report Incident",
+    "description": "Breakdown workflow: mark unavailable -> record -> find affected lessons -> CP-SAT proposal (not applied).",
+    "operationId": "report_incident_api_v1_vehicles__vehicle_id__incident_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "vehicle_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Vehicle Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/IncidentIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/vehicles/maintenance/{record_id}/resolve": {
+   "post": {
+    "tags": [
+     "vehicles"
+    ],
+    "summary": "Resolve",
+    "description": "Authorized staff clear a breakdown restriction (recorded in audit log).",
+    "operationId": "resolve_api_v1_vehicles_maintenance__record_id__resolve_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "record_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Record Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ResolveIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/vehicles/{vehicle_id}/adaptations": {
+   "post": {
+    "tags": [
+     "vehicles"
+    ],
+    "summary": "Add Adaptation",
+    "operationId": "add_adaptation_api_v1_vehicles__vehicle_id__adaptations_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "vehicle_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Vehicle Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AdaptationIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/VehicleOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/vehicles/adaptations/{adaptation_id}/verify": {
+   "post": {
+    "tags": [
+     "vehicles"
+    ],
+    "summary": "Verify Adaptation",
+    "operationId": "verify_adaptation_api_v1_vehicles_adaptations__adaptation_id__verify_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "adaptation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Adaptation Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/VerifyAdaptationIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/VehicleOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/vehicles/fines": {
+   "post": {
+    "tags": [
+     "vehicles"
+    ],
+    "summary": "Record Fine",
+    "description": "Traces the fine to the lesson (and so instructor + learner) that had the vehicle at that time.",
+    "operationId": "record_fine_api_v1_vehicles_fines_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FineIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/vehicles/fines/list": {
+   "get": {
+    "tags": [
+     "vehicles"
+    ],
+    "summary": "List Fines",
+    "operationId": "list_fines_api_v1_vehicles_fines_list_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/fleet/location": {
+   "post": {
+    "tags": [
+     "fleet"
+    ],
+    "summary": "Post Location",
+    "operationId": "post_location_api_v1_fleet_location_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "x-device-key",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Device-Key"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LocationIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/fleet/location/batch": {
+   "post": {
+    "tags": [
+     "fleet"
+    ],
+    "summary": "Post Batch",
+    "operationId": "post_batch_api_v1_fleet_location_batch_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "x-device-key",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Device-Key"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BatchIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/fleet/status": {
+   "get": {
+    "tags": [
+     "fleet"
+    ],
+    "summary": "Fleet Status",
+    "operationId": "fleet_status_api_v1_fleet_status_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/fleet/{vehicle_id}/history": {
+   "get": {
+    "tags": [
+     "fleet"
+    ],
+    "summary": "History",
+    "operationId": "history_api_v1_fleet__vehicle_id__history_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "vehicle_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Vehicle Id"
+      }
+     },
+     {
+      "name": "minutes",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 120,
+       "title": "Minutes"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/fleet/simulate/tick": {
+   "post": {
+    "tags": [
+     "fleet"
+    ],
+    "summary": "Simulate Tick",
+    "description": "DEMO_SIM: moves every in-service vehicle along a demo route segment loop. Clearly labelled simulated data.",
+    "operationId": "simulate_tick_api_v1_fleet_simulate_tick_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/lessons": {
+   "post": {
+    "tags": [
+     "lessons"
+    ],
+    "summary": "Create Lesson",
+    "operationId": "create_lesson_api_v1_lessons_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LessonIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LessonOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "lessons"
+    ],
+    "summary": "List Lessons",
+    "operationId": "list_lessons_api_v1_lessons_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "day",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Day"
+      }
+     },
+     {
+      "name": "date_from",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Date From"
+      }
+     },
+     {
+      "name": "date_to",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Date To"
+      }
+     },
+     {
+      "name": "instructor_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Instructor Id"
+      }
+     },
+     {
+      "name": "student_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Student Id"
+      }
+     },
+     {
+      "name": "vehicle_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Vehicle Id"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/LessonStatus"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     },
+     {
+      "name": "mine",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Mine"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 1000,
+       "minimum": 1,
+       "default": 200,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/LessonOut"
+         },
+         "title": "Response List Lessons Api V1 Lessons Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/lessons/{lesson_id}/cancel": {
+   "post": {
+    "tags": [
+     "lessons"
+    ],
+    "summary": "Cancel",
+    "operationId": "cancel_api_v1_lessons__lesson_id__cancel_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "lesson_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Lesson Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CancelIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LessonOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/lessons/{lesson_id}/reschedule": {
+   "post": {
+    "tags": [
+     "lessons"
+    ],
+    "summary": "Reschedule",
+    "description": "Manual override / reschedule. A reschedule with < 3h notice is treated like a late cancellation.",
+    "operationId": "reschedule_api_v1_lessons__lesson_id__reschedule_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "lesson_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Lesson Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RescheduleIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LessonOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/lessons/{lesson_id}/attendance": {
+   "post": {
+    "tags": [
+     "lessons"
+    ],
+    "summary": "Mark Attendance",
+    "description": "Closes a lesson: attendance, optional feedback and skill assessments in one transaction.",
+    "operationId": "mark_attendance_api_v1_lessons__lesson_id__attendance_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "lesson_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Lesson Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AttendanceIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LessonOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/scheduling/optimize": {
+   "post": {
+    "tags": [
+     "scheduling"
+    ],
+    "summary": "Optimize",
+    "description": "Proposes an allocation. Nothing is booked until /scheduling/apply is called.",
+    "operationId": "optimize_api_v1_scheduling_optimize_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OptimizeIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/scheduling/apply": {
+   "post": {
+    "tags": [
+     "scheduling"
+    ],
+    "summary": "Apply",
+    "description": "Books an optimizer proposal atomically: every lesson is re-validated; any failure rolls back all.",
+    "operationId": "apply_api_v1_scheduling_apply_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ApplyIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/LessonOut"
+         },
+         "type": "array",
+         "title": "Response Apply Api V1 Scheduling Apply Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/scheduling/available-slots": {
+   "get": {
+    "tags": [
+     "scheduling"
+    ],
+    "summary": "Available Slots",
+    "operationId": "available_slots_api_v1_scheduling_available_slots_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "enrollment_id",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Enrollment Id"
+      }
+     },
+     {
+      "name": "day",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "date",
+       "title": "Day"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/scheduling/instructors/{instructor_id}/availability": {
+   "post": {
+    "tags": [
+     "scheduling"
+    ],
+    "summary": "Set Instructor Availability",
+    "operationId": "set_instructor_availability_api_v1_scheduling_instructors__instructor_id__availability_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "instructor_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Instructor Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UnavailableIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/scheduling/reallocations": {
+   "get": {
+    "tags": [
+     "scheduling"
+    ],
+    "summary": "List Proposals",
+    "operationId": "list_proposals_api_v1_scheduling_reallocations_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/scheduling/reallocations/{proposal_id}/apply": {
+   "post": {
+    "tags": [
+     "scheduling"
+    ],
+    "summary": "Apply Proposal",
+    "operationId": "apply_proposal_api_v1_scheduling_reallocations__proposal_id__apply_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "proposal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Proposal Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/scheduling/reallocations/{proposal_id}/discard": {
+   "post": {
+    "tags": [
+     "scheduling"
+    ],
+    "summary": "Discard Proposal",
+    "operationId": "discard_proposal_api_v1_scheduling_reallocations__proposal_id__discard_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "proposal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Proposal Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/skills/assessment": {
+   "post": {
+    "tags": [
+     "skills & tests"
+    ],
+    "summary": "Add Assessment",
+    "operationId": "add_assessment_api_v1_skills_assessment_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AssessmentIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/skills/{student_id}": {
+   "get": {
+    "tags": [
+     "skills & tests"
+    ],
+    "summary": "Get Skills",
+    "operationId": "get_skills_api_v1_skills__student_id__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Student Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/skills/{student_id}/level": {
+   "post": {
+    "tags": [
+     "skills & tests"
+    ],
+    "summary": "Set Level",
+    "description": "Instructor approval for progression (required for level 4, e.g. steep hill starts).",
+    "operationId": "set_level_api_v1_skills__student_id__level_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Student Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LevelIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/tests/results": {
+   "post": {
+    "tags": [
+     "skills & tests"
+    ],
+    "summary": "Record Result",
+    "operationId": "record_result_api_v1_tests_results_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TestResultIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/tests/analyze": {
+   "post": {
+    "tags": [
+     "skills & tests"
+    ],
+    "summary": "Analyze",
+    "operationId": "analyze_api_v1_tests_analyze_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AnalyzeIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/tests/insights": {
+   "get": {
+    "tags": [
+     "skills & tests"
+    ],
+    "summary": "Cohort Insights",
+    "description": "School-wide failure patterns (counts only; no prediction).",
+    "operationId": "cohort_insights_api_v1_tests_insights_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/accessibility/profile": {
+   "post": {
+    "tags": [
+     "accessibility"
+    ],
+    "summary": "Upsert Profile",
+    "operationId": "upsert_profile_api_v1_accessibility_profile_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ProfileIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/accessibility/profile/{student_id}": {
+   "get": {
+    "tags": [
+     "accessibility"
+    ],
+    "summary": "Get Profile",
+    "operationId": "get_profile_api_v1_accessibility_profile__student_id__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Student Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "accessibility"
+    ],
+    "summary": "Withdraw Consent",
+    "description": "Consent withdrawal deletes the profile (data minimisation).",
+    "operationId": "withdraw_consent_api_v1_accessibility_profile__student_id__delete",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Student Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/accessibility/profile/{student_id}/verify": {
+   "post": {
+    "tags": [
+     "accessibility"
+    ],
+    "summary": "Verify",
+    "operationId": "verify_api_v1_accessibility_profile__student_id__verify_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Student Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/app__api__v1__accessibility__VerifyIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/accessibility/matches/{student_id}": {
+   "get": {
+    "tags": [
+     "accessibility"
+    ],
+    "summary": "Matches",
+    "description": "Compatible vehicles and instructors for a verified profile, with reasons for every exclusion.",
+    "operationId": "matches_api_v1_accessibility_matches__student_id__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Student Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/routes/segments": {
+   "get": {
+    "tags": [
+     "adaptive routes"
+    ],
+    "summary": "List Segments",
+    "operationId": "list_segments_api_v1_routes_segments_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "adaptive routes"
+    ],
+    "summary": "Create Segment",
+    "operationId": "create_segment_api_v1_routes_segments_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SegmentIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/routes/segments/{segment_id}/verify": {
+   "post": {
+    "tags": [
+     "adaptive routes"
+    ],
+    "summary": "Verify Segment",
+    "description": "Instructor ground-truth verification: only VERIFIED segments are ever recommended.",
+    "operationId": "verify_segment_api_v1_routes_segments__segment_id__verify_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "segment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Segment Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/VerifySegIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/routes/recommend": {
+   "post": {
+    "tags": [
+     "adaptive routes"
+    ],
+    "summary": "Recommend",
+    "operationId": "recommend_api_v1_routes_recommend_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RecommendIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/routes/recommendations": {
+   "get": {
+    "tags": [
+     "adaptive routes"
+    ],
+    "summary": "List Recs",
+    "operationId": "list_recs_api_v1_routes_recommendations_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Student Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/routes/recommendations/{rec_id}/decide": {
+   "post": {
+    "tags": [
+     "adaptive routes"
+    ],
+    "summary": "Decide",
+    "operationId": "decide_api_v1_routes_recommendations__rec_id__decide_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "rec_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Rec Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DecideIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/documents/upload": {
+   "post": {
+    "tags": [
+     "documents & AI form filling"
+    ],
+    "summary": "Upload",
+    "operationId": "upload_api_v1_documents_upload_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_upload_api_v1_documents_upload_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/documents/extract": {
+   "post": {
+    "tags": [
+     "documents & AI form filling"
+    ],
+    "summary": "Upload And Extract",
+    "description": "Smart form filling: upload -> OCR -> Gemma (local) -> grounded JSON for human verification.",
+    "operationId": "upload_and_extract_api_v1_documents_extract_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_upload_and_extract_api_v1_documents_extract_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/documents/{doc_id}/extract": {
+   "post": {
+    "tags": [
+     "documents & AI form filling"
+    ],
+    "summary": "Re Extract",
+    "operationId": "re_extract_api_v1_documents__doc_id__extract_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "doc_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Doc Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/documents/{doc_id}/verify": {
+   "post": {
+    "tags": [
+     "documents & AI form filling"
+    ],
+    "summary": "Verify",
+    "description": "Human-in-the-loop confirmation. Only confirmed values are saved; nothing is submitted externally.",
+    "operationId": "verify_api_v1_documents__doc_id__verify_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "doc_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Doc Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/app__api__v1__documents__VerifyIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/documents": {
+   "get": {
+    "tags": [
+     "documents & AI form filling"
+    ],
+    "summary": "List Docs",
+    "operationId": "list_docs_api_v1_documents_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Student Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/documents/{doc_id}/file": {
+   "get": {
+    "tags": [
+     "documents & AI form filling"
+    ],
+    "summary": "Download",
+    "operationId": "download_api_v1_documents__doc_id__file_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "doc_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Doc Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/payments": {
+   "post": {
+    "tags": [
+     "payments & invoices"
+    ],
+    "summary": "Record Payment",
+    "description": "Partial payments allowed; overpayment rejected. Digital payments need a reference.",
+    "operationId": "record_payment_api_v1_payments_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PaymentIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "payments & invoices"
+    ],
+    "summary": "List Payments",
+    "operationId": "list_payments_api_v1_payments_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "enrollment_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Enrollment Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/enrollments/{enrollment_id}/invoice": {
+   "post": {
+    "tags": [
+     "payments & invoices"
+    ],
+    "summary": "Create Invoice",
+    "operationId": "create_invoice_api_v1_enrollments__enrollment_id__invoice_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "enrollment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Enrollment Id"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/invoices": {
+   "get": {
+    "tags": [
+     "payments & invoices"
+    ],
+    "summary": "List Invoices",
+    "operationId": "list_invoices_api_v1_invoices_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "enrollment_id",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Enrollment Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/analytics/dashboard": {
+   "get": {
+    "tags": [
+     "analytics"
+    ],
+    "summary": "Dashboard",
+    "operationId": "dashboard_api_v1_analytics_dashboard_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/notifications": {
+   "get": {
+    "tags": [
+     "notifications"
+    ],
+    "summary": "List Notifications",
+    "operationId": "list_notifications_api_v1_notifications_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "unread_only",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Unread Only"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/notifications/{nid}/read": {
+   "post": {
+    "tags": [
+     "notifications"
+    ],
+    "summary": "Mark Read",
+    "operationId": "mark_read_api_v1_notifications__nid__read_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "nid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Nid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/audit-logs": {
+   "get": {
+    "tags": [
+     "notifications"
+    ],
+    "summary": "Audit Logs",
+    "operationId": "audit_logs_api_v1_audit_logs_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "entity_type",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Entity Type"
+      }
+     },
+     {
+      "name": "entity_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Entity Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/system/status": {
+   "get": {
+    "tags": [
+     "system"
+    ],
+    "summary": "Status",
+    "description": "Public health check: which optional services are up. The app keeps working when they are not.",
+    "operationId": "status_api_v1_system_status_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/": {
+   "get": {
+    "summary": "Root",
+    "operationId": "root__get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "AccessibilityNeed": {
+    "type": "string",
+    "enum": [
+     "SHORT_STATURE",
+     "LIMITED_LEG_MOBILITY",
+     "LIMITED_ARM_MOBILITY",
+     "REDUCED_GRIP",
+     "HEARING_IMPAIRMENT",
+     "VISUAL_ACCESSIBILITY",
+     "POSTURE_SUPPORT"
+    ],
+    "title": "AccessibilityNeed"
+   },
+   "AdaptationIn": {
+    "properties": {
+     "adaptation": {
+      "$ref": "#/components/schemas/AdaptationType"
+     }
+    },
+    "type": "object",
+    "required": [
+     "adaptation"
+    ],
+    "title": "AdaptationIn"
+   },
+   "AdaptationOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "adaptation": {
+      "$ref": "#/components/schemas/AdaptationType"
+     },
+     "is_verified": {
+      "type": "boolean",
+      "title": "Is Verified"
+     },
+     "verified_by": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Verified By"
+     },
+     "verified_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Verified On"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "adaptation",
+     "is_verified",
+     "verified_by",
+     "verified_on"
+    ],
+    "title": "AdaptationOut"
+   },
+   "AdaptationType": {
+    "type": "string",
+    "enum": [
+     "HAND_CONTROLS",
+     "STEERING_KNOB",
+     "PEDAL_EXTENSIONS",
+     "ADJUSTABLE_SEAT_CUSHION",
+     "LUMBAR_SUPPORT",
+     "AUTOMATIC_TRANSMISSION",
+     "PANORAMIC_MIRRORS",
+     "VISUAL_INSTRUCTION_DISPLAY"
+    ],
+    "title": "AdaptationType"
+   },
+   "AnalyzeIn": {
+    "properties": {
+     "student_id": {
+      "type": "integer",
+      "title": "Student Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "student_id"
+    ],
+    "title": "AnalyzeIn"
+   },
+   "ApplyIn": {
+    "properties": {
+     "assignments": {
+      "items": {
+       "$ref": "#/components/schemas/ApplyItem"
+      },
+      "type": "array",
+      "maxItems": 60,
+      "minItems": 1,
+      "title": "Assignments"
+     }
+    },
+    "type": "object",
+    "required": [
+     "assignments"
+    ],
+    "title": "ApplyIn"
+   },
+   "ApplyItem": {
+    "properties": {
+     "enrollment_id": {
+      "type": "integer",
+      "title": "Enrollment Id"
+     },
+     "instructor_id": {
+      "type": "integer",
+      "title": "Instructor Id"
+     },
+     "vehicle_id": {
+      "type": "integer",
+      "title": "Vehicle Id"
+     },
+     "start_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Start At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "enrollment_id",
+     "instructor_id",
+     "vehicle_id",
+     "start_at"
+    ],
+    "title": "ApplyItem"
+   },
+   "AssessmentIn": {
+    "properties": {
+     "student_id": {
+      "type": "integer",
+      "title": "Student Id"
+     },
+     "skill": {
+      "$ref": "#/components/schemas/SkillCode"
+     },
+     "score": {
+      "type": "number",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Score"
+     },
+     "lesson_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lesson Id"
+     },
+     "notes": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 300
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     },
+     "source": {
+      "$ref": "#/components/schemas/AssessmentSource",
+      "default": "INSTRUCTOR"
+     }
+    },
+    "type": "object",
+    "required": [
+     "student_id",
+     "skill",
+     "score"
+    ],
+    "title": "AssessmentIn"
+   },
+   "AssessmentSource": {
+    "type": "string",
+    "enum": [
+     "INSTRUCTOR",
+     "RTO_DERIVED",
+     "SYNTHETIC_DEMO"
+    ],
+    "title": "AssessmentSource"
+   },
+   "AttendanceIn": {
+    "properties": {
+     "attended": {
+      "type": "boolean",
+      "title": "Attended"
+     },
+     "km_driven": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 300.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Km Driven"
+     },
+     "summary": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 2000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Summary"
+     },
+     "skills": {
+      "items": {
+       "$ref": "#/components/schemas/SkillScoreIn"
+      },
+      "type": "array",
+      "maxItems": 12,
+      "title": "Skills"
+     }
+    },
+    "type": "object",
+    "required": [
+     "attended"
+    ],
+    "title": "AttendanceIn"
+   },
+   "BatchIn": {
+    "properties": {
+     "locations": {
+      "items": {
+       "$ref": "#/components/schemas/LocationIn"
+      },
+      "type": "array",
+      "maxItems": 200,
+      "minItems": 1,
+      "title": "Locations"
+     }
+    },
+    "type": "object",
+    "required": [
+     "locations"
+    ],
+    "title": "BatchIn"
+   },
+   "Body_upload_and_extract_api_v1_documents_extract_post": {
+    "properties": {
+     "file": {
+      "type": "string",
+      "format": "binary",
+      "contentMediaType": "application/octet-stream",
+      "title": "File"
+     },
+     "doc_type": {
+      "type": "string",
+      "title": "Doc Type",
+      "default": "OTHER"
+     },
+     "student_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Student Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "file"
+    ],
+    "title": "Body_upload_and_extract_api_v1_documents_extract_post"
+   },
+   "Body_upload_api_v1_documents_upload_post": {
+    "properties": {
+     "file": {
+      "type": "string",
+      "format": "binary",
+      "contentMediaType": "application/octet-stream",
+      "title": "File"
+     },
+     "doc_type": {
+      "type": "string",
+      "title": "Doc Type"
+     },
+     "student_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Student Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "file",
+     "doc_type"
+    ],
+    "title": "Body_upload_api_v1_documents_upload_post"
+   },
+   "CancelIn": {
+    "properties": {
+     "reason": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 3,
+      "title": "Reason"
+     }
+    },
+    "type": "object",
+    "required": [
+     "reason"
+    ],
+    "title": "CancelIn"
+   },
+   "CourseIn": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "pattern": "^[A-Z0-9_]{2,32}$",
+      "title": "Code"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 120,
+      "minLength": 3,
+      "title": "Name"
+     },
+     "vehicle_type": {
+      "$ref": "#/components/schemas/VehicleType"
+     },
+     "lesson_count": {
+      "type": "integer",
+      "maximum": 200.0,
+      "minimum": 0.0,
+      "title": "Lesson Count"
+     },
+     "lesson_minutes": {
+      "type": "integer",
+      "maximum": 180.0,
+      "minimum": 15.0,
+      "title": "Lesson Minutes"
+     },
+     "price": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 500000.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Price"
+     },
+     "per_lesson_price": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 50000.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Per Lesson Price"
+     },
+     "includes_licence": {
+      "type": "boolean",
+      "title": "Includes Licence",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "name",
+     "vehicle_type",
+     "lesson_count",
+     "lesson_minutes",
+     "price"
+    ],
+    "title": "CourseIn"
+   },
+   "CourseOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "vehicle_type": {
+      "$ref": "#/components/schemas/VehicleType"
+     },
+     "lesson_count": {
+      "type": "integer",
+      "title": "Lesson Count"
+     },
+     "lesson_minutes": {
+      "type": "integer",
+      "title": "Lesson Minutes"
+     },
+     "price": {
+      "type": "string",
+      "title": "Price"
+     },
+     "per_lesson_price": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Per Lesson Price"
+     },
+     "includes_licence": {
+      "type": "boolean",
+      "title": "Includes Licence"
+     },
+     "is_active": {
+      "type": "boolean",
+      "title": "Is Active"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "code",
+     "name",
+     "vehicle_type",
+     "lesson_count",
+     "lesson_minutes",
+     "price",
+     "per_lesson_price",
+     "includes_licence",
+     "is_active"
+    ],
+    "title": "CourseOut"
+   },
+   "CoursePatch": {
+    "properties": {
+     "name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 120,
+        "minLength": 3
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "price": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 500000.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Price"
+     },
+     "per_lesson_price": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 50000.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Per Lesson Price"
+     },
+     "is_active": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Is Active"
+     }
+    },
+    "type": "object",
+    "title": "CoursePatch"
+   },
+   "DecideIn": {
+    "properties": {
+     "approve": {
+      "type": "boolean",
+      "title": "Approve"
+     }
+    },
+    "type": "object",
+    "required": [
+     "approve"
+    ],
+    "title": "DecideIn"
+   },
+   "EnquiryIn": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "phone": {
+      "type": "string",
+      "title": "Phone"
+     },
+     "source": {
+      "$ref": "#/components/schemas/EnquirySource"
+     },
+     "course_interest_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Course Interest Id"
+     },
+     "follow_up_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Follow Up On"
+     },
+     "notes": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 1000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "phone",
+     "source"
+    ],
+    "title": "EnquiryIn"
+   },
+   "EnquiryOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "phone": {
+      "type": "string",
+      "title": "Phone"
+     },
+     "source": {
+      "$ref": "#/components/schemas/EnquirySource"
+     },
+     "course_interest_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Course Interest Id"
+     },
+     "status": {
+      "$ref": "#/components/schemas/EnquiryStatus"
+     },
+     "follow_up_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Follow Up On"
+     },
+     "notes": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     },
+     "converted_student_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Converted Student Id"
+     },
+     "is_demo": {
+      "type": "boolean",
+      "title": "Is Demo"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "phone",
+     "source",
+     "course_interest_id",
+     "status",
+     "follow_up_on",
+     "notes",
+     "converted_student_id",
+     "is_demo",
+     "created_at"
+    ],
+    "title": "EnquiryOut"
+   },
+   "EnquiryPatch": {
+    "properties": {
+     "status": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/EnquiryStatus"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "follow_up_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Follow Up On"
+     },
+     "notes": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 1000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     },
+     "course_interest_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Course Interest Id"
+     }
+    },
+    "type": "object",
+    "title": "EnquiryPatch"
+   },
+   "EnquirySource": {
+    "type": "string",
+    "enum": [
+     "WHATSAPP",
+     "CALL",
+     "WALK_IN",
+     "WEBSITE",
+     "REFERRAL"
+    ],
+    "title": "EnquirySource"
+   },
+   "EnquiryStatus": {
+    "type": "string",
+    "enum": [
+     "NEW",
+     "CONTACTED",
+     "FOLLOW_UP",
+     "CONVERTED",
+     "LOST"
+    ],
+    "title": "EnquiryStatus"
+   },
+   "EnrollIn": {
+    "properties": {
+     "course_id": {
+      "type": "integer",
+      "title": "Course Id"
+     },
+     "lessons": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 50.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lessons",
+      "description": "Refresher: number of lessons purchased"
+     }
+    },
+    "type": "object",
+    "required": [
+     "course_id"
+    ],
+    "title": "EnrollIn"
+   },
+   "EnrollmentOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "student_id": {
+      "type": "integer",
+      "title": "Student Id"
+     },
+     "course_id": {
+      "type": "integer",
+      "title": "Course Id"
+     },
+     "course_name": {
+      "type": "string",
+      "title": "Course Name"
+     },
+     "course_code": {
+      "type": "string",
+      "title": "Course Code"
+     },
+     "vehicle_type": {
+      "type": "string",
+      "title": "Vehicle Type"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "enrolled_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Enrolled On"
+     },
+     "lessons_included": {
+      "type": "integer",
+      "title": "Lessons Included"
+     },
+     "extra_lessons_purchased": {
+      "type": "integer",
+      "title": "Extra Lessons Purchased"
+     },
+     "lessons_used": {
+      "type": "integer",
+      "title": "Lessons Used"
+     },
+     "lessons_remaining": {
+      "type": "integer",
+      "title": "Lessons Remaining"
+     },
+     "lessons_completed": {
+      "type": "integer",
+      "title": "Lessons Completed"
+     },
+     "lessons_scheduled": {
+      "type": "integer",
+      "title": "Lessons Scheduled"
+     },
+     "late_cancelled": {
+      "type": "integer",
+      "title": "Late Cancelled"
+     },
+     "amount_billed": {
+      "type": "string",
+      "title": "Amount Billed"
+     },
+     "amount_paid": {
+      "type": "string",
+      "title": "Amount Paid"
+     },
+     "balance_due": {
+      "type": "string",
+      "title": "Balance Due"
+     },
+     "learner_licence_no": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Learner Licence No"
+     },
+     "learner_licence_issued_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Learner Licence Issued On"
+     },
+     "learner_licence_expires_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Learner Licence Expires On"
+     },
+     "driving_licence_no": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Driving Licence No"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "student_id",
+     "course_id",
+     "course_name",
+     "course_code",
+     "vehicle_type",
+     "status",
+     "enrolled_on",
+     "lessons_included",
+     "extra_lessons_purchased",
+     "lessons_used",
+     "lessons_remaining",
+     "lessons_completed",
+     "lessons_scheduled",
+     "late_cancelled",
+     "amount_billed",
+     "amount_paid",
+     "balance_due",
+     "learner_licence_no",
+     "learner_licence_issued_on",
+     "learner_licence_expires_on",
+     "driving_licence_no"
+    ],
+    "title": "EnrollmentOut"
+   },
+   "ExtraLessonsIn": {
+    "properties": {
+     "count": {
+      "type": "integer",
+      "maximum": 20.0,
+      "minimum": 1.0,
+      "title": "Count"
+     }
+    },
+    "type": "object",
+    "required": [
+     "count"
+    ],
+    "title": "ExtraLessonsIn"
+   },
+   "FailureReasonIn": {
+    "properties": {
+     "skill": {
+      "$ref": "#/components/schemas/SkillCode"
+     },
+     "severity": {
+      "type": "integer",
+      "maximum": 3.0,
+      "minimum": 1.0,
+      "title": "Severity",
+      "default": 2
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 300
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     }
+    },
+    "type": "object",
+    "required": [
+     "skill"
+    ],
+    "title": "FailureReasonIn"
+   },
+   "FineIn": {
+    "properties": {
+     "vehicle_id": {
+      "type": "integer",
+      "title": "Vehicle Id"
+     },
+     "challan_no": {
+      "type": "string",
+      "pattern": "^[A-Z0-9/-]{4,40}$",
+      "title": "Challan No"
+     },
+     "offence": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 3,
+      "title": "Offence"
+     },
+     "amount": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 100000.0,
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Amount"
+     },
+     "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Occurred At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "vehicle_id",
+     "challan_no",
+     "offence",
+     "amount",
+     "occurred_at"
+    ],
+    "title": "FineIn"
+   },
+   "FleetStatus": {
+    "type": "string",
+    "enum": [
+     "AVAILABLE",
+     "ASSIGNED",
+     "ON_LESSON",
+     "RETURNING",
+     "MAINTENANCE",
+     "OFFLINE"
+    ],
+    "title": "FleetStatus"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "HealthStatus": {
+    "type": "string",
+    "enum": [
+     "HEALTHY",
+     "INSPECTION_REQUIRED",
+     "MAINTENANCE_DUE",
+     "UNSAFE",
+     "UNDER_REPAIR"
+    ],
+    "title": "HealthStatus"
+   },
+   "IncidentIn": {
+    "properties": {
+     "description": {
+      "type": "string",
+      "maxLength": 500,
+      "minLength": 3,
+      "title": "Description"
+     },
+     "simulated": {
+      "type": "boolean",
+      "title": "Simulated",
+      "description": "Demo incidents are labelled as simulated",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "description"
+    ],
+    "title": "IncidentIn"
+   },
+   "InstructorIn": {
+    "properties": {
+     "full_name": {
+      "type": "string",
+      "title": "Full Name"
+     },
+     "phone": {
+      "type": "string",
+      "title": "Phone"
+     },
+     "licence_no": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^[A-Z0-9/-]{6,32}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Licence No"
+     },
+     "can_teach_car": {
+      "type": "boolean",
+      "title": "Can Teach Car",
+      "default": true
+     },
+     "can_teach_scooter": {
+      "type": "boolean",
+      "title": "Can Teach Scooter",
+      "default": false
+     },
+     "accessibility_certified": {
+      "type": "boolean",
+      "title": "Accessibility Certified",
+      "default": false
+     },
+     "sign_language_basic": {
+      "type": "boolean",
+      "title": "Sign Language Basic",
+      "default": false
+     },
+     "shift_start": {
+      "type": "string",
+      "format": "time",
+      "title": "Shift Start",
+      "default": "06:00:00"
+     },
+     "shift_end": {
+      "type": "string",
+      "format": "time",
+      "title": "Shift End",
+      "default": "20:00:00"
+     },
+     "per_lesson_pay": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 10000.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Per Lesson Pay",
+      "default": "150"
+     },
+     "base_lat": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 90.0,
+        "minimum": -90.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Base Lat"
+     },
+     "base_lng": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 180.0,
+        "minimum": -180.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Base Lng"
+     },
+     "email": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "email"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email"
+     },
+     "password": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 128,
+        "minLength": 8
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Password"
+     }
+    },
+    "type": "object",
+    "required": [
+     "full_name",
+     "phone"
+    ],
+    "title": "InstructorIn"
+   },
+   "InstructorOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "user_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "User Id"
+     },
+     "full_name": {
+      "type": "string",
+      "title": "Full Name"
+     },
+     "phone": {
+      "type": "string",
+      "title": "Phone"
+     },
+     "licence_no": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Licence No"
+     },
+     "can_teach_car": {
+      "type": "boolean",
+      "title": "Can Teach Car"
+     },
+     "can_teach_scooter": {
+      "type": "boolean",
+      "title": "Can Teach Scooter"
+     },
+     "accessibility_certified": {
+      "type": "boolean",
+      "title": "Accessibility Certified"
+     },
+     "sign_language_basic": {
+      "type": "boolean",
+      "title": "Sign Language Basic"
+     },
+     "shift_start": {
+      "type": "string",
+      "format": "time",
+      "title": "Shift Start"
+     },
+     "shift_end": {
+      "type": "string",
+      "format": "time",
+      "title": "Shift End"
+     },
+     "is_available": {
+      "type": "boolean",
+      "title": "Is Available"
+     },
+     "unavailable_reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Unavailable Reason"
+     },
+     "per_lesson_pay": {
+      "type": "string",
+      "title": "Per Lesson Pay"
+     },
+     "is_demo": {
+      "type": "boolean",
+      "title": "Is Demo"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "user_id",
+     "full_name",
+     "phone",
+     "licence_no",
+     "can_teach_car",
+     "can_teach_scooter",
+     "accessibility_certified",
+     "sign_language_basic",
+     "shift_start",
+     "shift_end",
+     "is_available",
+     "unavailable_reason",
+     "per_lesson_pay",
+     "is_demo"
+    ],
+    "title": "InstructorOut"
+   },
+   "InstructorPatch": {
+    "properties": {
+     "phone": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phone"
+     },
+     "can_teach_car": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Can Teach Car"
+     },
+     "can_teach_scooter": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Can Teach Scooter"
+     },
+     "accessibility_certified": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Accessibility Certified"
+     },
+     "sign_language_basic": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sign Language Basic"
+     },
+     "shift_start": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shift Start"
+     },
+     "shift_end": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shift End"
+     },
+     "per_lesson_pay": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 10000.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Per Lesson Pay"
+     }
+    },
+    "type": "object",
+    "title": "InstructorPatch"
+   },
+   "LessonIn": {
+    "properties": {
+     "enrollment_id": {
+      "type": "integer",
+      "title": "Enrollment Id"
+     },
+     "instructor_id": {
+      "type": "integer",
+      "title": "Instructor Id"
+     },
+     "vehicle_id": {
+      "type": "integer",
+      "title": "Vehicle Id"
+     },
+     "start_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Start At"
+     },
+     "allow_extra": {
+      "type": "boolean",
+      "title": "Allow Extra",
+      "description": "Book beyond the course allowance as a billed extra lesson",
+      "default": false
+     },
+     "support_notes": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Support Notes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "enrollment_id",
+     "instructor_id",
+     "vehicle_id",
+     "start_at"
+    ],
+    "title": "LessonIn"
+   },
+   "LessonOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "enrollment_id": {
+      "type": "integer",
+      "title": "Enrollment Id"
+     },
+     "student_id": {
+      "type": "integer",
+      "title": "Student Id"
+     },
+     "instructor_id": {
+      "type": "integer",
+      "title": "Instructor Id"
+     },
+     "vehicle_id": {
+      "type": "integer",
+      "title": "Vehicle Id"
+     },
+     "start_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Start At"
+     },
+     "end_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "End At"
+     },
+     "status": {
+      "$ref": "#/components/schemas/LessonStatus"
+     },
+     "is_extra": {
+      "type": "boolean",
+      "title": "Is Extra"
+     },
+     "allocation_source": {
+      "type": "string",
+      "title": "Allocation Source"
+     },
+     "cancelled_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cancelled At"
+     },
+     "cancel_reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cancel Reason"
+     },
+     "support_notes": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Support Notes"
+     },
+     "student_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Student Name"
+     },
+     "instructor_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Instructor Name"
+     },
+     "vehicle_code": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vehicle Code"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "enrollment_id",
+     "student_id",
+     "instructor_id",
+     "vehicle_id",
+     "start_at",
+     "end_at",
+     "status",
+     "is_extra",
+     "allocation_source",
+     "cancelled_at",
+     "cancel_reason",
+     "support_notes"
+    ],
+    "title": "LessonOut"
+   },
+   "LessonStatus": {
+    "type": "string",
+    "enum": [
+     "SCHEDULED",
+     "COMPLETED",
+     "CANCELLED",
+     "LATE_CANCELLED",
+     "NO_SHOW"
+    ],
+    "title": "LessonStatus"
+   },
+   "LevelIn": {
+    "properties": {
+     "skill": {
+      "$ref": "#/components/schemas/SkillCode"
+     },
+     "level": {
+      "type": "integer",
+      "maximum": 4.0,
+      "minimum": 1.0,
+      "title": "Level"
+     }
+    },
+    "type": "object",
+    "required": [
+     "skill",
+     "level"
+    ],
+    "title": "LevelIn"
+   },
+   "LicenceIn": {
+    "properties": {
+     "learner_licence_no": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^[A-Z0-9/-]{6,32}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Learner Licence No"
+     },
+     "learner_licence_issued_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Learner Licence Issued On"
+     },
+     "driving_licence_no": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^[A-Z0-9/-]{6,32}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Driving Licence No"
+     }
+    },
+    "type": "object",
+    "title": "LicenceIn"
+   },
+   "LocationIn": {
+    "properties": {
+     "vehicle_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vehicle Id"
+     },
+     "vehicle_code": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vehicle Code"
+     },
+     "lat": {
+      "type": "number",
+      "maximum": 90.0,
+      "minimum": -90.0,
+      "title": "Lat"
+     },
+     "lng": {
+      "type": "number",
+      "maximum": 180.0,
+      "minimum": -180.0,
+      "title": "Lng"
+     },
+     "speed_kmh": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 200.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Speed Kmh"
+     },
+     "heading_deg": {
+      "anyOf": [
+       {
+        "type": "number",
+        "exclusiveMaximum": 360.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Heading Deg"
+     },
+     "source": {
+      "$ref": "#/components/schemas/LocationSource"
+     },
+     "recorded_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Recorded At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "lat",
+     "lng",
+     "source"
+    ],
+    "title": "LocationIn"
+   },
+   "LocationSource": {
+    "type": "string",
+    "enum": [
+     "GPS",
+     "CARLA_SIM",
+     "DEMO_SIM"
+    ],
+    "title": "LocationSource"
+   },
+   "LoginIn": {
+    "properties": {
+     "email": {
+      "type": "string",
+      "format": "email",
+      "title": "Email"
+     },
+     "password": {
+      "type": "string",
+      "maxLength": 128,
+      "minLength": 6,
+      "title": "Password"
+     }
+    },
+    "type": "object",
+    "required": [
+     "email",
+     "password"
+    ],
+    "title": "LoginIn"
+   },
+   "MaintenanceIn": {
+    "properties": {
+     "kind": {
+      "$ref": "#/components/schemas/MaintenanceKind"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 500,
+      "minLength": 3,
+      "title": "Description"
+     },
+     "cost": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 1000000.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Cost",
+      "default": "0"
+     },
+     "odometer_km": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Odometer Km"
+     },
+     "occurred_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Occurred At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "kind",
+     "description"
+    ],
+    "title": "MaintenanceIn"
+   },
+   "MaintenanceKind": {
+    "type": "string",
+    "enum": [
+     "SERVICE",
+     "REPAIR",
+     "BREAKDOWN",
+     "INSPECTION",
+     "FUEL"
+    ],
+    "title": "MaintenanceKind"
+   },
+   "MeOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "email": {
+      "type": "string",
+      "title": "Email"
+     },
+     "full_name": {
+      "type": "string",
+      "title": "Full Name"
+     },
+     "role": {
+      "type": "string",
+      "title": "Role"
+     },
+     "student_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Student Id"
+     },
+     "instructor_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Instructor Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "email",
+     "full_name",
+     "role"
+    ],
+    "title": "MeOut"
+   },
+   "OptimizeIn": {
+    "properties": {
+     "requests": {
+      "items": {
+       "$ref": "#/components/schemas/OptimizeRequestIn"
+      },
+      "type": "array",
+      "maxItems": 60,
+      "minItems": 1,
+      "title": "Requests"
+     },
+     "time_limit_s": {
+      "type": "number",
+      "maximum": 30.0,
+      "minimum": 1.0,
+      "title": "Time Limit S",
+      "default": 5
+     }
+    },
+    "type": "object",
+    "required": [
+     "requests"
+    ],
+    "title": "OptimizeIn"
+   },
+   "OptimizeRequestIn": {
+    "properties": {
+     "enrollment_id": {
+      "type": "integer",
+      "title": "Enrollment Id"
+     },
+     "preferred_start": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Preferred Start"
+     },
+     "window_minutes": {
+      "type": "integer",
+      "maximum": 840.0,
+      "minimum": 0.0,
+      "title": "Window Minutes",
+      "default": 120
+     },
+     "preferred_instructor_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Preferred Instructor Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "enrollment_id",
+     "preferred_start"
+    ],
+    "title": "OptimizeRequestIn"
+   },
+   "PaymentIn": {
+    "properties": {
+     "enrollment_id": {
+      "type": "integer",
+      "title": "Enrollment Id"
+     },
+     "amount": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 1000000.0,
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Amount"
+     },
+     "method": {
+      "$ref": "#/components/schemas/PaymentMethod"
+     },
+     "purpose": {
+      "$ref": "#/components/schemas/PaymentPurpose",
+      "default": "COURSE_FEE"
+     },
+     "reference": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9/_-]{3,64}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reference"
+     }
+    },
+    "type": "object",
+    "required": [
+     "enrollment_id",
+     "amount",
+     "method"
+    ],
+    "title": "PaymentIn"
+   },
+   "PaymentMethod": {
+    "type": "string",
+    "enum": [
+     "CASH",
+     "UPI",
+     "CARD",
+     "BANK_TRANSFER"
+    ],
+    "title": "PaymentMethod"
+   },
+   "PaymentPurpose": {
+    "type": "string",
+    "enum": [
+     "COURSE_FEE",
+     "EXTRA_LESSON",
+     "TEST_FEE",
+     "OTHER"
+    ],
+    "title": "PaymentPurpose"
+   },
+   "PayrollIn": {
+    "properties": {
+     "period_start": {
+      "type": "string",
+      "format": "date",
+      "title": "Period Start"
+     },
+     "period_end": {
+      "type": "string",
+      "format": "date",
+      "title": "Period End"
+     }
+    },
+    "type": "object",
+    "required": [
+     "period_start",
+     "period_end"
+    ],
+    "title": "PayrollIn"
+   },
+   "ProfileIn": {
+    "properties": {
+     "student_id": {
+      "type": "integer",
+      "title": "Student Id"
+     },
+     "consent_given": {
+      "type": "boolean",
+      "title": "Consent Given"
+     },
+     "needs": {
+      "items": {
+       "$ref": "#/components/schemas/AccessibilityNeed"
+      },
+      "type": "array",
+      "maxItems": 7,
+      "minItems": 1,
+      "title": "Needs"
+     },
+     "visual_instructions": {
+      "type": "boolean",
+      "title": "Visual Instructions",
+      "default": false
+     },
+     "notes": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "student_id",
+     "consent_given",
+     "needs"
+    ],
+    "title": "ProfileIn"
+   },
+   "RecommendIn": {
+    "properties": {
+     "student_id": {
+      "type": "integer",
+      "title": "Student Id"
+     },
+     "budget_minutes": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 120.0,
+        "minimum": 15.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Budget Minutes"
+     },
+     "focus_skills": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/SkillCode"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Focus Skills"
+     },
+     "start_lat": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 90.0,
+        "minimum": -90.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Start Lat"
+     },
+     "start_lng": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 180.0,
+        "minimum": -180.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Start Lng"
+     }
+    },
+    "type": "object",
+    "required": [
+     "student_id"
+    ],
+    "title": "RecommendIn"
+   },
+   "RescheduleIn": {
+    "properties": {
+     "start_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Start At"
+     },
+     "instructor_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Instructor Id"
+     },
+     "vehicle_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vehicle Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "start_at"
+    ],
+    "title": "RescheduleIn"
+   },
+   "ResolveIn": {
+    "properties": {
+     "note": {
+      "type": "string",
+      "maxLength": 300,
+      "minLength": 3,
+      "title": "Note"
+     },
+     "cost": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 1000000.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Cost",
+      "default": "0"
+     }
+    },
+    "type": "object",
+    "required": [
+     "note"
+    ],
+    "title": "ResolveIn"
+   },
+   "SegmentIn": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "pattern": "^SEG-[A-Z0-9-]{2,20}$",
+      "title": "Code"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 120,
+      "minLength": 3,
+      "title": "Name"
+     },
+     "path": {
+      "items": {
+       "prefixItems": [
+        {
+         "type": "number",
+         "maximum": 90.0,
+         "minimum": -90.0
+        },
+        {
+         "type": "number",
+         "maximum": 180.0,
+         "minimum": -180.0
+        }
+       ],
+       "type": "array",
+       "maxItems": 2,
+       "minItems": 2
+      },
+      "type": "array",
+      "maxItems": 500,
+      "minItems": 2,
+      "title": "Path"
+     },
+     "road_type": {
+      "type": "string",
+      "pattern": "^(RESIDENTIAL|ARTERIAL|SERVICE|GROUND|HIGHWAY|COLLECTOR)$",
+      "title": "Road Type"
+     },
+     "slope": {
+      "$ref": "#/components/schemas/SlopeCategory"
+     },
+     "traffic_complexity": {
+      "type": "integer",
+      "maximum": 5.0,
+      "minimum": 1.0,
+      "title": "Traffic Complexity"
+     },
+     "junction_count": {
+      "type": "integer",
+      "maximum": 50.0,
+      "minimum": 0.0,
+      "title": "Junction Count",
+      "default": 0
+     },
+     "parking_available": {
+      "type": "boolean",
+      "title": "Parking Available",
+      "default": false
+     },
+     "road_width_m": {
+      "type": "number",
+      "maximum": 40.0,
+      "minimum": 2.0,
+      "title": "Road Width M"
+     },
+     "road_condition": {
+      "type": "string",
+      "pattern": "^(GOOD|FAIR|POOR)$",
+      "title": "Road Condition",
+      "default": "GOOD"
+     },
+     "exposure": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "propertyNames": {
+       "$ref": "#/components/schemas/SkillCode"
+      },
+      "type": "object",
+      "title": "Exposure"
+     },
+     "safety_risk": {
+      "type": "number",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Safety Risk"
+     },
+     "min_level": {
+      "type": "integer",
+      "maximum": 4.0,
+      "minimum": 1.0,
+      "title": "Min Level",
+      "default": 1
+     },
+     "allowed_vehicle_types": {
+      "items": {
+       "$ref": "#/components/schemas/VehicleType"
+      },
+      "type": "array",
+      "minItems": 1,
+      "title": "Allowed Vehicle Types"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "name",
+     "path",
+     "road_type",
+     "slope",
+     "traffic_complexity",
+     "road_width_m",
+     "exposure",
+     "safety_risk",
+     "allowed_vehicle_types"
+    ],
+    "title": "SegmentIn"
+   },
+   "SkillCode": {
+    "type": "string",
+    "enum": [
+     "CLUTCH_CONTROL",
+     "STEERING",
+     "BRAKING",
+     "HILL_START",
+     "REVERSE_PARKING",
+     "PARALLEL_PARKING",
+     "LANE_DISCIPLINE",
+     "TRAFFIC_AWARENESS",
+     "ROAD_SIGNS",
+     "JUNCTION_HANDLING",
+     "VEHICLE_CONTROL",
+     "NORMAL_ROAD_DRIVING"
+    ],
+    "title": "SkillCode"
+   },
+   "SkillScoreIn": {
+    "properties": {
+     "skill": {
+      "$ref": "#/components/schemas/SkillCode"
+     },
+     "score": {
+      "type": "number",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Score"
+     },
+     "notes": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 300
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "skill",
+     "score"
+    ],
+    "title": "SkillScoreIn"
+   },
+   "SlopeCategory": {
+    "type": "string",
+    "enum": [
+     "FLAT",
+     "GENTLE",
+     "MODERATE",
+     "STEEP"
+    ],
+    "title": "SlopeCategory"
+   },
+   "StatusIn": {
+    "properties": {
+     "fleet_status": {
+      "$ref": "#/components/schemas/FleetStatus"
+     },
+     "reason": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 3,
+      "title": "Reason"
+     }
+    },
+    "type": "object",
+    "required": [
+     "fleet_status",
+     "reason"
+    ],
+    "title": "StatusIn"
+   },
+   "StudentDetail": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "user_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "User Id"
+     },
+     "full_name": {
+      "type": "string",
+      "title": "Full Name"
+     },
+     "phone": {
+      "type": "string",
+      "title": "Phone"
+     },
+     "email": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email"
+     },
+     "date_of_birth": {
+      "type": "string",
+      "format": "date",
+      "title": "Date Of Birth"
+     },
+     "address": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Address"
+     },
+     "pickup_lat": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pickup Lat"
+     },
+     "pickup_lng": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pickup Lng"
+     },
+     "needs_pickup": {
+      "type": "boolean",
+      "title": "Needs Pickup"
+     },
+     "preferred_instructor_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Preferred Instructor Id"
+     },
+     "preferred_start_hour": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Preferred Start Hour"
+     },
+     "is_demo": {
+      "type": "boolean",
+      "title": "Is Demo"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "enrollments": {
+      "items": {
+       "$ref": "#/components/schemas/EnrollmentOut"
+      },
+      "type": "array",
+      "title": "Enrollments"
+     },
+     "has_accessibility_profile": {
+      "type": "boolean",
+      "title": "Has Accessibility Profile"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "user_id",
+     "full_name",
+     "phone",
+     "email",
+     "date_of_birth",
+     "address",
+     "pickup_lat",
+     "pickup_lng",
+     "needs_pickup",
+     "preferred_instructor_id",
+     "preferred_start_hour",
+     "is_demo",
+     "created_at",
+     "enrollments",
+     "has_accessibility_profile"
+    ],
+    "title": "StudentDetail"
+   },
+   "StudentIn": {
+    "properties": {
+     "full_name": {
+      "type": "string",
+      "title": "Full Name"
+     },
+     "phone": {
+      "type": "string",
+      "title": "Phone"
+     },
+     "email": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "email"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email"
+     },
+     "date_of_birth": {
+      "type": "string",
+      "format": "date",
+      "title": "Date Of Birth"
+     },
+     "address": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Address"
+     },
+     "pickup_lat": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 90.0,
+        "minimum": -90.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pickup Lat"
+     },
+     "pickup_lng": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 180.0,
+        "minimum": -180.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pickup Lng"
+     },
+     "needs_pickup": {
+      "type": "boolean",
+      "title": "Needs Pickup",
+      "default": false
+     },
+     "preferred_instructor_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Preferred Instructor Id"
+     },
+     "preferred_start_hour": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 19.0,
+        "minimum": 6.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Preferred Start Hour"
+     },
+     "create_login": {
+      "type": "boolean",
+      "title": "Create Login",
+      "default": false
+     },
+     "password": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 128,
+        "minLength": 8
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Password"
+     },
+     "course_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Course Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "full_name",
+     "phone",
+     "date_of_birth"
+    ],
+    "title": "StudentIn"
+   },
+   "StudentPatch": {
+    "properties": {
+     "phone": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phone"
+     },
+     "email": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "email"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email"
+     },
+     "address": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Address"
+     },
+     "pickup_lat": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 90.0,
+        "minimum": -90.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pickup Lat"
+     },
+     "pickup_lng": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 180.0,
+        "minimum": -180.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pickup Lng"
+     },
+     "needs_pickup": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Needs Pickup"
+     },
+     "preferred_instructor_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Preferred Instructor Id"
+     },
+     "preferred_start_hour": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 19.0,
+        "minimum": 6.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Preferred Start Hour"
+     }
+    },
+    "type": "object",
+    "title": "StudentPatch"
+   },
+   "TestOutcome": {
+    "type": "string",
+    "enum": [
+     "PASS",
+     "FAIL",
+     "ABSENT"
+    ],
+    "title": "TestOutcome"
+   },
+   "TestResultIn": {
+    "properties": {
+     "student_id": {
+      "type": "integer",
+      "title": "Student Id"
+     },
+     "enrollment_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Enrollment Id"
+     },
+     "test_type": {
+      "$ref": "#/components/schemas/TestType"
+     },
+     "test_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Test Date"
+     },
+     "outcome": {
+      "$ref": "#/components/schemas/TestOutcome"
+     },
+     "rto_office": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 80
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rto Office"
+     },
+     "examiner_remarks": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 1000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Examiner Remarks"
+     },
+     "failure_reasons": {
+      "items": {
+       "$ref": "#/components/schemas/FailureReasonIn"
+      },
+      "type": "array",
+      "maxItems": 12,
+      "title": "Failure Reasons"
+     },
+     "retest_scheduled_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Retest Scheduled On"
+     }
+    },
+    "type": "object",
+    "required": [
+     "student_id",
+     "test_type",
+     "test_date",
+     "outcome"
+    ],
+    "title": "TestResultIn"
+   },
+   "TestType": {
+    "type": "string",
+    "enum": [
+     "LEARNER",
+     "DRIVING"
+    ],
+    "title": "TestType"
+   },
+   "TokenOut": {
+    "properties": {
+     "access_token": {
+      "type": "string",
+      "title": "Access Token"
+     },
+     "token_type": {
+      "type": "string",
+      "title": "Token Type",
+      "default": "bearer"
+     },
+     "user": {
+      "$ref": "#/components/schemas/MeOut"
+     }
+    },
+    "type": "object",
+    "required": [
+     "access_token",
+     "user"
+    ],
+    "title": "TokenOut"
+   },
+   "UnavailableIn": {
+    "properties": {
+     "available": {
+      "type": "boolean",
+      "title": "Available"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 200
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     }
+    },
+    "type": "object",
+    "required": [
+     "available"
+    ],
+    "title": "UnavailableIn"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   },
+   "VehicleIn": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "pattern": "^FG-[CS]\\d{2,3}$",
+      "title": "Code"
+     },
+     "registration_no": {
+      "type": "string",
+      "title": "Registration No"
+     },
+     "vehicle_type": {
+      "$ref": "#/components/schemas/VehicleType"
+     },
+     "make_model": {
+      "type": "string",
+      "maxLength": 80,
+      "minLength": 2,
+      "title": "Make Model"
+     },
+     "transmission": {
+      "type": "string",
+      "pattern": "^(MANUAL|AUTOMATIC)$",
+      "title": "Transmission",
+      "default": "MANUAL"
+     },
+     "dual_control": {
+      "type": "boolean",
+      "title": "Dual Control",
+      "default": false
+     },
+     "fuel_type": {
+      "type": "string",
+      "pattern": "^(PETROL|DIESEL|CNG|EV)$",
+      "title": "Fuel Type",
+      "default": "PETROL"
+     },
+     "odometer_km": {
+      "type": "integer",
+      "maximum": 2000000.0,
+      "minimum": 0.0,
+      "title": "Odometer Km",
+      "default": 0
+     },
+     "last_service_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Service On"
+     },
+     "last_service_km": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Service Km"
+     },
+     "service_interval_km": {
+      "type": "integer",
+      "maximum": 50000.0,
+      "minimum": 500.0,
+      "title": "Service Interval Km",
+      "default": 5000
+     },
+     "insurance_expires_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Insurance Expires On"
+     },
+     "puc_expires_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Puc Expires On"
+     },
+     "fitness_expires_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fitness Expires On"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "registration_no",
+     "vehicle_type",
+     "make_model"
+    ],
+    "title": "VehicleIn"
+   },
+   "VehicleOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "registration_no": {
+      "type": "string",
+      "title": "Registration No"
+     },
+     "vehicle_type": {
+      "$ref": "#/components/schemas/VehicleType"
+     },
+     "make_model": {
+      "type": "string",
+      "title": "Make Model"
+     },
+     "transmission": {
+      "type": "string",
+      "title": "Transmission"
+     },
+     "dual_control": {
+      "type": "boolean",
+      "title": "Dual Control"
+     },
+     "fuel_type": {
+      "type": "string",
+      "title": "Fuel Type"
+     },
+     "odometer_km": {
+      "type": "integer",
+      "title": "Odometer Km"
+     },
+     "fleet_status": {
+      "$ref": "#/components/schemas/FleetStatus"
+     },
+     "health_status": {
+      "$ref": "#/components/schemas/HealthStatus"
+     },
+     "health_score": {
+      "type": "integer",
+      "title": "Health Score"
+     },
+     "last_service_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Service On"
+     },
+     "last_service_km": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Service Km"
+     },
+     "service_interval_km": {
+      "type": "integer",
+      "title": "Service Interval Km"
+     },
+     "insurance_expires_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Insurance Expires On"
+     },
+     "puc_expires_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Puc Expires On"
+     },
+     "fitness_expires_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fitness Expires On"
+     },
+     "assigned_instructor_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Assigned Instructor Id"
+     },
+     "is_demo": {
+      "type": "boolean",
+      "title": "Is Demo"
+     },
+     "adaptations": {
+      "items": {
+       "$ref": "#/components/schemas/AdaptationOut"
+      },
+      "type": "array",
+      "title": "Adaptations",
+      "default": []
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "code",
+     "registration_no",
+     "vehicle_type",
+     "make_model",
+     "transmission",
+     "dual_control",
+     "fuel_type",
+     "odometer_km",
+     "fleet_status",
+     "health_status",
+     "health_score",
+     "last_service_on",
+     "last_service_km",
+     "service_interval_km",
+     "insurance_expires_on",
+     "puc_expires_on",
+     "fitness_expires_on",
+     "assigned_instructor_id",
+     "is_demo"
+    ],
+    "title": "VehicleOut"
+   },
+   "VehiclePatch": {
+    "properties": {
+     "odometer_km": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 2000000.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Odometer Km"
+     },
+     "insurance_expires_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Insurance Expires On"
+     },
+     "puc_expires_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Puc Expires On"
+     },
+     "fitness_expires_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fitness Expires On"
+     },
+     "assigned_instructor_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Assigned Instructor Id"
+     },
+     "service_interval_km": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 50000.0,
+        "minimum": 500.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Service Interval Km"
+     }
+    },
+    "type": "object",
+    "title": "VehiclePatch"
+   },
+   "VehicleType": {
+    "type": "string",
+    "enum": [
+     "CAR",
+     "SCOOTER"
+    ],
+    "title": "VehicleType"
+   },
+   "VerifyAdaptationIn": {
+    "properties": {
+     "verified_by": {
+      "type": "string",
+      "maxLength": 120,
+      "minLength": 3,
+      "title": "Verified By",
+      "description": "Certifying professional / workshop"
+     }
+    },
+    "type": "object",
+    "required": [
+     "verified_by"
+    ],
+    "title": "VerifyAdaptationIn"
+   },
+   "VerifySegIn": {
+    "properties": {
+     "approve": {
+      "type": "boolean",
+      "title": "Approve"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 300
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "type": "object",
+    "required": [
+     "approve"
+    ],
+    "title": "VerifySegIn"
+   },
+   "app__api__v1__accessibility__VerifyIn": {
+    "properties": {
+     "approve": {
+      "type": "boolean",
+      "title": "Approve"
+     },
+     "verifier_name": {
+      "type": "string",
+      "maxLength": 120,
+      "minLength": 3,
+      "title": "Verifier Name",
+      "description": "Qualified professional who assessed the learner"
+     },
+     "required_adaptations": {
+      "items": {
+       "$ref": "#/components/schemas/AdaptationType"
+      },
+      "type": "array",
+      "maxItems": 8,
+      "title": "Required Adaptations"
+     },
+     "requires_accessibility_certified_instructor": {
+      "type": "boolean",
+      "title": "Requires Accessibility Certified Instructor",
+      "default": true
+     }
+    },
+    "type": "object",
+    "required": [
+     "approve",
+     "verifier_name"
+    ],
+    "title": "VerifyIn"
+   },
+   "app__api__v1__documents__VerifyIn": {
+    "properties": {
+     "approve": {
+      "type": "boolean",
+      "title": "Approve"
+     },
+     "full_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Full Name"
+     },
+     "date_of_birth": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date Of Birth"
+     },
+     "address": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Address"
+     },
+     "document_number": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 40
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Document Number"
+     },
+     "apply_to_student": {
+      "type": "boolean",
+      "title": "Apply To Student",
+      "description": "Copy the confirmed values onto the linked student record",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "approve"
+    ],
+    "title": "VerifyIn"
+   }
+  },
+  "securitySchemes": {
+   "HTTPBearer": {
+    "type": "http",
+    "scheme": "bearer"
+   }
+  }
+ }
+}
