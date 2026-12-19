@@ -1,0 +1,170 @@
+import re
+from datetime import date, datetime, time
+from decimal import Decimal
+from typing import Annotated
+
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
+
+from app.models.enums import (AdaptationType, EnquirySource, EnquiryStatus, FleetStatus, HealthStatus, LessonStatus,
+                              VehicleType)
+
+PHONE_RE = re.compile(r"^[6-9]\d{9}$")
+REG_RE = re.compile(r"^[A-Z]{2}\d{1,2}[A-Z]{0,3}\d{4}$")
+
+
+def _phone(v: str) -> str:
+    v = re.sub(r"[\s-]", "", v)
+    if v.startswith("+91"):
+        v = v[3:]
+    if not PHONE_RE.match(v):
+        raise ValueError("Enter a valid 10-digit Indian mobile number")
+    return v
+
+
+def _name(v: str) -> str:
+    v = " ".join(v.split())
+    if not re.fullmatch(r"[A-Za-z][A-Za-z .'-]{1,119}", v):
+        raise ValueError("Name may contain letters, spaces, . ' - (2-120 chars)")
+    return v
+
+
+def _reg(v: str) -> str:
+    v = re.sub(r"[\s-]", "", v.upper())
+    if not REG_RE.match(v):
+        raise ValueError("Registration must look like TN09AB1234")
+    return v
+
+
+Phone = Annotated[str, AfterValidator(_phone)]
+PersonName = Annotated[str, AfterValidator(_name)]
+RegNo = Annotated[str, AfterValidator(_reg)]
+Lat = Annotated[float, Field(ge=-90, le=90)]
+Lng = Annotated[float, Field(ge=-180, le=180)]
+
+
+class ORM(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+
+class CourseOut(ORM):
+    id: int
+    code: str
+    name: str
+    vehicle_type: VehicleType
+    lesson_count: int
+    lesson_minutes: int
+    price: Decimal
+    per_lesson_price: Decimal | None
+    includes_licence: bool
+    is_active: bool
+
+
+class InstructorOut(ORM):
+    id: int
+    user_id: int | None
+    full_name: str
+    phone: str
+    licence_no: str | None
+    can_teach_car: bool
+    can_teach_scooter: bool
+    accessibility_certified: bool
+    sign_language_basic: bool
+    shift_start: time
+    shift_end: time
+    is_available: bool
+    unavailable_reason: str | None
+    per_lesson_pay: Decimal
+    is_demo: bool
+
+
+class AdaptationOut(ORM):
+    id: int
+    adaptation: AdaptationType
+    is_verified: bool
+    verified_by: str | None
+    verified_on: date | None
+
+
+class VehicleOut(ORM):
+    id: int
+    code: str
+    registration_no: str
+    vehicle_type: VehicleType
+    make_model: str
+    transmission: str
+    dual_control: bool
+    fuel_type: str
+    odometer_km: int
+    fleet_status: FleetStatus
+    health_status: HealthStatus
+    health_score: int
+    last_service_on: date | None
+    last_service_km: int | None
+    service_interval_km: int
+    insurance_expires_on: date | None
+    puc_expires_on: date | None
+    fitness_expires_on: date | None
+    assigned_instructor_id: int | None
+    is_demo: bool
+    adaptations: list[AdaptationOut] = []
+
+
+class StudentOut(ORM):
+    id: int
+    user_id: int | None
+    full_name: str
+    phone: str
+    email: str | None
+    date_of_birth: date
+    address: str | None
+    pickup_lat: float | None
+    pickup_lng: float | None
+    needs_pickup: bool
+    preferred_instructor_id: int | None
+    preferred_start_hour: int | None
+    is_demo: bool
+    created_at: datetime
+
+
+class EnquiryOut(ORM):
+    id: int
+    name: str
+    phone: str
+    source: EnquirySource
+    course_interest_id: int | None
+    status: EnquiryStatus
+    follow_up_on: date | None
+    notes: str | None
+    converted_student_id: int | None
+    is_demo: bool
+    created_at: datetime
+
+
+class LessonOut(ORM):
+    id: int
+    enrollment_id: int
+    student_id: int
+    instructor_id: int
+    vehicle_id: int
+    start_at: datetime
+    end_at: datetime
+    status: LessonStatus
+    is_extra: bool
+    allocation_source: str
+    cancelled_at: datetime | None
+    cancel_reason: str | None
+    support_notes: str | None
+    student_name: str | None = None
+    instructor_name: str | None = None
+    vehicle_code: str | None = None
+
+    @classmethod
+    def of(cls, l) -> "LessonOut":
+        o = cls.model_validate(l)
+        o.student_name, o.instructor_name, o.vehicle_code = l.student.full_name, l.instructor.full_name, l.vehicle.code
+        return o
+
+
+class Page(BaseModel):
+    total: int
+    items: list
