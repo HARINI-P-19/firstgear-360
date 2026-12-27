@@ -18,7 +18,7 @@ function Inner({ studentId, role, onSaved }: { studentId: number; role: Role; on
   const [form, setForm] = useState({ test_type: "DRIVING", test_date: todayStr(), outcome: "FAIL", rto_office: "", examiner_remarks: "" });
   const [reasons, setReasons] = useState<Record<string, number>>({});
   const load = () => { setErr(null); api("/tests/analyze", { body: { student_id: studentId } }).then(setData).catch((e) => setErr(e.message)); };
-  useEffect(load, [studentId]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(load, [studentId]);
   async function save() {
     const failure_reasons = Object.entries(reasons).map(([skill, severity]) => ({ skill, severity }));
     if (form.outcome === "FAIL" && form.test_type === "DRIVING" && !failure_reasons.length) return act.setError("Tick at least one failure reason");
@@ -67,7 +67,7 @@ function Inner({ studentId, role, onSaved }: { studentId: number; role: Role; on
           </div>
         )}
       </DataState>
-      {role !== "STUDENT" && (
+      {(role === "ADMIN" || role === "STAFF") && (
         <div className="rounded-lg border border-slate-200 p-4">
           <div className="mb-3 text-sm font-medium text-navy-900">Record an official RTO result</div>
           {act.error && <div className="mb-2"><ErrorBox error={act.error} /></div>}{act.ok && <div className="mb-2"><Success text={act.ok} /></div>}
@@ -83,7 +83,7 @@ function Inner({ studentId, role, onSaved }: { studentId: number; role: Role; on
               <div className="grid gap-2 sm:grid-cols-3">
                 {SKILLS.map((s) => (
                   <label key={s} className="flex items-center justify-between gap-2 rounded-md border border-slate-200 px-2 py-1 text-xs">
-                    <span><input type="checkbox" className="mr-1 accent-brand-600" checked={s in reasons} onChange={(e) => { const r = { ...reasons }; e.target.checked ? (r[s] = 2) : delete r[s]; setReasons(r); }} />{label(s)}</span>
+                    <span><input type="checkbox" className="mr-1 accent-brand-600" checked={s in reasons} onChange={(e) => { const r = { ...reasons }; if (e.target.checked) r[s] = 2; else delete r[s]; setReasons(r); }} />{label(s)}</span>
                     {s in reasons && <select className="rounded border border-slate-300 text-xs" value={reasons[s]} onChange={(e) => setReasons({ ...reasons, [s]: Number(e.target.value) })}><option value={1}>1</option><option value={2}>2</option><option value={3}>3</option></select>}
                   </label>
                 ))}

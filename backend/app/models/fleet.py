@@ -21,6 +21,7 @@ class Vehicle(TimestampMixin, Base):
     dual_control: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     fuel_type: Mapped[str] = mapped_column(String(16), default="PETROL", nullable=False)
     odometer_km: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    fuel_level_pct: Mapped[int | None] = mapped_column(Integer)  # last reported by an inspection
     fleet_status: Mapped[FleetStatus] = mapped_column(pg_enum(FleetStatus), default=FleetStatus.AVAILABLE, nullable=False)
     health_status: Mapped[HealthStatus] = mapped_column(pg_enum(HealthStatus), default=HealthStatus.HEALTHY, nullable=False)
     health_score: Mapped[int] = mapped_column(Integer, default=100, nullable=False)

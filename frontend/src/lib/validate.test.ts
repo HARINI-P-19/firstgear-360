@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { validateAmount, validateDob, validateName, validatePhone } from "./validate";
-import { errorMessage } from "./api";
+import { errorMessage, money } from "./api";
 
 describe("validation", () => {
   it("phone", () => {
@@ -15,5 +15,13 @@ describe("validation", () => {
     expect(errorMessage({ detail: "Nope" }, 400).message).toBe("Nope");
     expect(errorMessage({ errors: [{ field: "phone", message: "bad" }] }, 422).message).toBe("phone: bad");
     expect(errorMessage({ detail: { message: "Conflict", violations: ["a", "b"] } }, 409).message).toBe("Conflict: a; b");
+  });
+});
+
+describe("money", () => {
+  it("puts the sign before the rupee symbol", () => {
+    expect(money(-61961)).toBe("−₹61,961");
+    expect(money("5250.5")).toBe("₹5,250.5");
+    expect(money(null)).toBe("—");
   });
 });

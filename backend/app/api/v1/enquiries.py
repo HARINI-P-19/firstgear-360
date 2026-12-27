@@ -79,6 +79,8 @@ def convert(enquiry_id: int, body: StudentIn, db: Session = Depends(get_db), use
     e = get_or_404(db, Enquiry, enquiry_id)
     if e.status == EnquiryStatus.CONVERTED:
         raise HTTPException(409, "Enquiry already converted")
+    if e.converted_student_id:
+        raise HTTPException(409, f"This request came from registered learner #{e.converted_student_id}: enrol them from their profile")
     s = create_student(db, body, user)
     e.status, e.converted_student_id = EnquiryStatus.CONVERTED, s.id
     audit(db, user.id, "enquiry.converted", "enquiry", e.id, student_id=s.id)

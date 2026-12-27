@@ -9,6 +9,9 @@ Status as delivered in this package. "Done" means implemented and exercised by t
 | 3 Intelligence | CP-SAT scheduler + available slots + reallocation proposals; vehicle health scoring; skill history + progression; failure analysis; accessibility matching; adaptive routes; OCR + Gemma extraction with grounding and fallback | Done (Gemma path verified with mocks here; run `ai-engine/check_ai.py` on Machine 1) |
 | 4 Integration | Frontend wired to every endpoint; Leaflet fleet + route maps; simulation mode; CARLA bridge script | Done (CARLA bridge untested here: needs a CARLA server) |
 | 5 Demonstration | Seed + reset script, demo script, docs | Done; rehearse on the real LAN |
+| 2.0 Security | httpOnly cookie via Next.js proxy, CSRF header, session revocation, login throttling, instructor/learner data scoping, production secret check | Done (tests + proxy smoke test) |
+| 2.0 Dashboards | Client, Instructor, Management dashboards (35 pages) on one backend; shared layout, tables, toasts, dialogs | Done (every page opened per role in headless Chrome) |
+| 2.0 Operations | Sick leave + recovery queue + slot offers; instructor leave + substitution; inspections blocking allocation; finance (refunds, expenses, summary); licence records, missing documents, test bookings; runtime business rules; users; audit log; 10 reports | Done (tests) |
 
 ## Suggested split of the remaining hackathon hours
 1. **Hour 0-1 (all):** unzip, push to GitHub, create branches, each machine runs its part (see TASK_ALLOCATION.md).
@@ -23,4 +26,8 @@ Status as delivered in this package. "Done" means implemented and exercised by t
 * Straight-line × 1.3 distance unless an OSRM server is configured.
 * CP-SAT may return FEASIBLE rather than proven OPTIMAL within its 5 s limit.
 * Map tiles need internet or a local tile server; all other features work offline.
-* Notifications are in-app only (no SMS/WhatsApp gateway: that would need an internet service).
+* Notifications are in-app. An SMS adapter exists but is off by default and has not been tested against a real provider.
+* The Google Maps adapter is untested (needs a key and internet); Leaflet + OSM is the tested map path.
+* Behind the Next.js proxy the per-address login limit is best effort (Next.js keeps a client-supplied X-Forwarded-For);
+  the per-email limit always applies. Put nginx in front and overwrite the header if that matters.
+* The near-now demo lesson (for live tracking) is only seeded when `reset_demo` runs before 14:00 school time.

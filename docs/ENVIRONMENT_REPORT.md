@@ -1,6 +1,13 @@
 # Environment report (from the build session)
 
-## A. Where this package was built
+## A0. Version 2.0 verification (this build)
+Backend 59/59 tests; `alembic upgrade head` from empty and `alembic check` (no drift); seed and reset; frontend
+`eslint`, `tsc`, 6/6 unit tests, `next build` (39 routes); FastAPI + `next start` together: cookie login and CSRF guard
+through the proxy, per-role access matrix (admin, staff, instructor, learner), all 41 dashboard URLs opened in headless
+Chrome with no page errors, expense entry and a business-rule change round-tripped through the UI.
+`docker compose config` validated; images were **not** built (no Docker daemon in the build container).
+
+## A. Where this package was built (1.0)
 A cloud Linux container (Ubuntu 24.04, Python 3.12/3.13, Node 22, PostgreSQL 16.15, Docker CLI, Tesseract 5.3.4 installed for testing).
 It is **not** one of the team machines, so GPU, Ollama and CARLA could not be checked here.
 

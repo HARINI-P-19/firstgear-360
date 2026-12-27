@@ -23,6 +23,7 @@ class OptimizeRequestIn(BaseModel):
     preferred_start: datetime
     window_minutes: int = Field(120, ge=0, le=840)
     preferred_instructor_id: int | None = None
+    available_hours: list[int] | None = Field(default=None, max_length=24, description="Start hours the learner can make")
 
     @field_validator("preferred_start")
     @classmethod

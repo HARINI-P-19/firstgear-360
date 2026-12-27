@@ -25,13 +25,26 @@ class CourseIn(BaseModel):
     price: Decimal = Field(ge=0, le=500000)
     per_lesson_price: Decimal | None = Field(default=None, ge=0, le=50000)
     includes_licence: bool = False
+    description: str | None = Field(default=None, max_length=500)
+    duration_weeks: int | None = Field(default=None, ge=1, le=104)
+    simulator_sessions: int = Field(0, ge=0, le=50)
+    pickup_option: str = Field("OPTIONAL", pattern=r"^(NONE|OPTIONAL|INCLUDED)$")
+    discount_percent: Decimal = Field(Decimal("0"), ge=0, le=50, description="Applied to the course fee at enrolment")
 
 
 class CoursePatch(BaseModel):
+    """Changes apply to new enrolments; existing enrolments keep the lessons and fee they signed up for."""
     name: str | None = Field(default=None, min_length=3, max_length=120)
     price: Decimal | None = Field(default=None, ge=0, le=500000)
     per_lesson_price: Decimal | None = Field(default=None, ge=0, le=50000)
     is_active: bool | None = None
+    lesson_count: int | None = Field(default=None, ge=0, le=200)
+    lesson_minutes: int | None = Field(default=None, ge=15, le=180)
+    description: str | None = Field(default=None, max_length=500)
+    duration_weeks: int | None = Field(default=None, ge=1, le=104)
+    simulator_sessions: int | None = Field(default=None, ge=0, le=50)
+    pickup_option: str | None = Field(default=None, pattern=r"^(NONE|OPTIONAL|INCLUDED)$")
+    discount_percent: Decimal | None = Field(default=None, ge=0, le=50)
 
 
 @router.get("", response_model=list[CourseOut])

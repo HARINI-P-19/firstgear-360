@@ -27,7 +27,7 @@ from ortools.sat.python import cp_model
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.config import get_settings
+from app.core import rules
 from app.core.time import local_tz
 from app.models import Enrollment, Instructor, Lesson, Vehicle
 from app.services import booking
@@ -45,6 +45,7 @@ class Request:
     preferred_instructor_id: int | None = None
     pickup: tuple[float, float] | None = None
     lesson_id: int | None = None       # set when re-allocating an existing lesson
+    available_hours: list[int] | None = None  # learner availability: start hours they can make (None = any)
 
 
 @dataclass
@@ -75,10 +76,9 @@ class Result:
 
 
 def _slots(day: date, minutes: int) -> list[datetime]:
-    s = get_settings()
     tz = local_tz()
-    t = datetime.combine(day, time(s.open_hour), tz)
-    close = datetime.combine(day, time(s.close_hour), tz)
+    t = datetime.combine(day, time(rules.get("open_hour")), tz)
+    close = datetime.combine(day, time(0), tz) + timedelta(hours=rules.get("close_hour"))
     out = []
     while t + timedelta(minutes=minutes) <= close:
         out.append(t)
@@ -93,10 +93,12 @@ def optimize(db: Session, requests: list[Request], *, exclude_lesson_ids: tuple[
     vehicles = [v for v in db.scalars(select(Vehicle).order_by(Vehicle.id)).unique() if v.id not in excluded_vehicle_ids]
     operational = {v.id: not booking.vehicle_operational(db, v) for v in vehicles}
     busy = None
+    leave: dict[int, set] = {}
     if requests:
         lo = min(r.preferred_start for r in requests) - timedelta(hours=14)
         hi = max(r.preferred_start for r in requests) + timedelta(hours=14)
         busy = booking.BusyIndex(db, lo, hi, exclude_lesson_ids)
+        leave = booking.leave_days(db, lo.astimezone(local_tz()).date(), hi.astimezone(local_tz()).date())
 
     m = cp_model.CpModel()
     W = WEIGHTS
@@ -128,16 +130,17 @@ def optimize(db: Session, requests: list[Request], *, exclude_lesson_ids: tuple[
         infos.append((enr, minutes, pickup, pref_instr))
         day = req.preferred_start.astimezone(local_tz()).date()
         slots = [t for t in _slots(day, minutes) if abs((t - req.preferred_start).total_seconds()) <= req.window_minutes * 60
-                 and busy.free("s", enr.student_id, t, t + timedelta(minutes=minutes))]
+                 and busy.free("s", enr.student_id, t, t + timedelta(minutes=minutes))
+                 and (not req.available_hours or t.astimezone(local_tz()).hour in req.available_hours)]
         if not slots:
             reasons.add("Learner unavailable or no working-hours slot in window")
         # feasible instructor/slot and vehicle/slot pairs (separable hard constraints)
         i_ok = {i.id: [k for k, t in enumerate(slots)
-                       if not booking.instructor_static_errors(course, profile, i, t, t + timedelta(minutes=minutes))
+                       if not booking.instructor_static_errors(course, profile, i, t, t + timedelta(minutes=minutes), leave.get(i.id))
                        and busy.free("i", i.id, t, t + timedelta(minutes=minutes))] for i in instructors}
         for i in instructors:
             if not i_ok[i.id] and slots:
-                errs = booking.instructor_static_errors(course, profile, i, slots[0], slots[0] + timedelta(minutes=minutes))
+                errs = booking.instructor_static_errors(course, profile, i, slots[0], slots[0] + timedelta(minutes=minutes), leave.get(i.id))
                 reasons.add(errs[0] if errs else f"{i.full_name} fully booked in window")
         v_ok = {}
         for v in vehicles:
@@ -247,6 +250,7 @@ def available_slots(db: Session, enrollment: Enrollment, day: date, limit_per_sl
     from app.core.time import now_utc
     slots = _slots(day, course.lesson_minutes)
     busy = booking.BusyIndex(db, slots[0], slots[-1] + timedelta(hours=2)) if slots else None
+    leave = booking.leave_days(db, day, day)
     out = []
     for t in _slots(day, course.lesson_minutes):
         if t < now_utc():
@@ -255,7 +259,7 @@ def available_slots(db: Session, enrollment: Enrollment, day: date, limit_per_sl
         options = []
         for i in instructors:
             for v in vehicles:
-                if booking.static_errors(db, course, profile, i, v, t, end, check_vehicle=False):
+                if booking.static_errors(db, course, profile, i, v, t, end, check_vehicle=False, on_leave=leave.get(i.id, set())):
                     continue
                 if not (busy.free("i", i.id, t, end) and busy.free("v", v.id, t, end) and busy.free("s", enrollment.student_id, t, end)):
                     continue

@@ -12,15 +12,17 @@ export default function EnrollmentCard({ e, onChange, office }: { e: any; onChan
   const invs = useApi<any[]>(`/invoices?enrollment_id=${e.id}`);
   const [amt, setAmt] = useState("");
   const [method, setMethod] = useState("CASH");
+  const [purpose, setPurpose] = useState("COURSE_FEE");
   const [ref, setRef] = useState("");
   const [ll, setLl] = useState({ learner_licence_no: e.learner_licence_no ?? "", learner_licence_issued_on: e.learner_licence_issued_on ?? "", driving_licence_no: e.driving_licence_no ?? "" });
   const [book, setBook] = useState(false);
   const [inv, setInv] = useState<any>(null);
   async function pay() {
-    const err = validateAmount(amt, Number(e.balance_due));
+    const counts = purpose === "COURSE_FEE" || purpose === "EXTRA_LESSON";
+    const err = validateAmount(amt, counts ? Number(e.balance_due) : 1_000_000);
     if (err) return act.setError(err);
     if (method !== "CASH" && ref.trim().length < 3) return act.setError("Enter the UPI / card / bank reference");
-    const r = await act.run(() => api("/payments", { body: { enrollment_id: e.id, amount: amt, method, reference: ref.trim() || null } }), "Payment recorded");
+    const r = await act.run(() => api("/payments", { body: { enrollment_id: e.id, amount: amt, method, purpose, reference: ref.trim() || null } }), "Payment recorded");
     if (r) { setAmt(""); setRef(""); onChange(); }
   }
   async function invoice() { const r = await act.run(() => api(`/enrollments/${e.id}/invoice`, { method: "POST" })); if (r) { setInv(r); invs.reload(); } }
@@ -52,12 +54,15 @@ export default function EnrollmentCard({ e, onChange, office }: { e: any; onChan
           {office && Number(e.balance_due) > 0 && (
             <div className="mt-2 grid grid-cols-2 gap-2">
               <input className="input" placeholder="Amount" inputMode="decimal" value={amt} onChange={(x) => setAmt(x.target.value)} />
-              <select className="input" value={method} onChange={(x) => setMethod(x.target.value)}><option>CASH</option><option>UPI</option><option>CARD</option><option value="BANK_TRANSFER">BANK</option></select>
+              <select className="input" value={method} onChange={(x) => setMethod(x.target.value)} aria-label="Payment method"><option>CASH</option><option>UPI</option><option>CARD</option><option value="BANK_TRANSFER">BANK</option></select>
+              <select className="input col-span-2" value={purpose} onChange={(x) => setPurpose(x.target.value)} aria-label="Payment purpose">
+                <option value="COURSE_FEE">Course fee</option><option value="EXTRA_LESSON">Extra lessons</option><option value="TEST_FEE">RTO test fee (separate)</option>
+                <option value="LICENCE_ASSISTANCE">Licence assistance (separate)</option><option value="OTHER">Other (separate)</option></select>
               {method !== "CASH" && <input className="input col-span-2" placeholder="Reference" value={ref} onChange={(x) => setRef(x.target.value)} />}
               <button className="btn-primary col-span-2 !py-1.5 text-xs" onClick={pay} disabled={act.busy}>Record payment</button>
             </div>
           )}
-          <div className="mt-2 max-h-28 overflow-y-auto text-xs text-slate-500">{(pays.data ?? []).map((p) => <div key={p.id}>{fmtDate(p.paid_at)} · {money(p.amount)} · {p.method}{p.reference ? ` · ${p.reference}` : ""}</div>)}</div>
+          <div className="mt-2 max-h-28 overflow-y-auto text-xs text-slate-500">{(pays.data ?? []).map((p) => <div key={p.id}>{fmtDate(p.paid_at)} · {money(p.amount)} · {p.method} · {p.purpose.replace(/_/g, " ").toLowerCase()}{Number(p.refunded) > 0 ? ` · refunded ${money(p.refunded)}` : ""}</div>)}</div>
           {office && <button className="btn-secondary mt-2 !py-1 text-xs" onClick={invoice} disabled={act.busy}>Generate GST invoice</button>}
           {(invs.data ?? []).length > 0 && <div className="mt-1 text-xs">{invs.data!.map((i) => <button key={i.id} className="mr-2 text-brand-700 hover:underline" onClick={() => setInv(i)}>{i.invoice_no}</button>)}</div>}
         </div>

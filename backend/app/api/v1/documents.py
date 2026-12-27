@@ -39,6 +39,14 @@ def _upload_dir() -> Path:
 async def _save(file: UploadFile, doc_type: str, student_id: int | None, db: Session, user: User) -> Document:
     if doc_type not in DOC_TYPES:
         raise HTTPException(422, f"doc_type must be one of {sorted(DOC_TYPES)}")
+    if user.role_name == RoleName.INSTRUCTOR:
+        raise HTTPException(403, "Instructors cannot upload identity documents")
+    if user.role_name == RoleName.STUDENT:  # learners upload to their own record only
+        from app.core.deps import student_of
+        me = student_of(db, user)
+        if me is None:
+            raise HTTPException(403, "No student record linked to this login")
+        student_id = student_id or me.id
     if student_id is not None:
         get_or_404(db, Student, student_id)
         ensure_student_access(db, user, student_id)

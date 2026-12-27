@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session
 
+from app.core import rules
 from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.deps import OFFICE, require_roles
@@ -13,7 +14,10 @@ from app.core.time import local_tz, now_utc
 from app.models import (Course, Enquiry, Enrollment, Instructor, Lesson, MaintenanceRecord, Payment, ReallocationProposal,
                         Student, TestResult, TrafficFine, User, Vehicle)
 from app.models.enums import EnquiryStatus, EnrollmentStatus, LessonStatus, ReallocationStatus, TestOutcome, TestType
-from app.services import booking
+from app.models import LearnerSkill, SkillAssessment
+from app.models.enums import AssessmentSource, HealthStatus, FleetStatus
+from app.services import analytics_svc, booking, vehicle_health
+from app.core.time import today_local
 
 router = APIRouter(prefix="/analytics", tags=["analytics"])
 
@@ -56,7 +60,12 @@ def dashboard(db: Session = Depends(get_db), _: User = Depends(require_roles(*OF
     booked_min = db.scalar(select(func.coalesce(func.sum(func.extract("epoch", Lesson.end_at - Lesson.start_at) / 60), 0))
                            .where(Lesson.start_at >= day0, Lesson.start_at < day0 + timedelta(days=1),
                                   Lesson.status.in_([LessonStatus.SCHEDULED, LessonStatus.COMPLETED])))
-    capacity_min = len(vehicles) * (s.close_hour - s.open_hour) * 60
+    capacity_min = len(vehicles) * (rules.get("close_hour") - rules.get("open_hour")) * 60
+    lt = {st: n for st, n in lessons_today}
+    instructors = db.scalars(select(Instructor)).all()
+    on_leave = booking.leave_days(db, today, today)
+    available_instr = [i for i in instructors if i.is_available and today not in on_leave.get(i.id, set())]
+    available_veh = [v for v in vehicles if not booking.vehicle_operational(db, v)]
     health_dist: dict[str, int] = {}
     fleet_dist: dict[str, int] = {}
     for v in vehicles:
@@ -73,6 +82,12 @@ def dashboard(db: Session = Depends(get_db), _: User = Depends(require_roles(*OF
     return {
         "generated_at": now_utc(),
         "kpis": {
+            "total_students": db.scalar(select(func.count()).select_from(Student)),
+            "new_enquiries": db.scalar(select(func.count()).select_from(Enquiry).where(Enquiry.status == EnquiryStatus.NEW)),
+            "instructors_total": len(instructors), "instructors_available": len(available_instr),
+            "vehicles_total": len(vehicles), "vehicles_available": len(available_veh),
+            "lessons_completed_today": lt.get(LessonStatus.COMPLETED, 0),
+            "lessons_cancelled_today": lt.get(LessonStatus.CANCELLED, 0) + lt.get(LessonStatus.LATE_CANCELLED, 0),
             "active_students": db.scalar(select(func.count(func.distinct(Enrollment.student_id))).where(Enrollment.status == EnrollmentStatus.ACTIVE)),
             "new_students_this_month": db.scalar(select(func.count()).select_from(Student).where(Student.created_at >= month0)),
             "revenue_this_month": float(revenue_month),
@@ -93,4 +108,32 @@ def dashboard(db: Session = Depends(get_db), _: User = Depends(require_roles(*OF
         "vehicle_health": health_dist,
         "maintenance_cost": [{"kind": k.value, "amount": float(a or 0)} for k, a in maint_cost],
         "instructor_load_7d": instr_load,
+        "alerts": analytics_svc.alerts(db),
     }
+
+
+@router.get("/intelligence")
+def intelligence(db: Session = Depends(get_db), _: User = Depends(require_roles(*OFFICE))):
+    """Driving intelligence. Sources are kept apart: official RTO results, internal instructor assessments,
+    and generated recommendations (failure analysis) are labelled separately."""
+    weak = [{"skill": sk.value, "learners": n, "avg_score": round(float(a), 1), "below_60": int(w or 0)} for sk, n, a, w in db.execute(
+        select(LearnerSkill.skill, func.count(), func.avg(LearnerSkill.score), func.sum(case((LearnerSkill.score < 60, 1), else_=0)))
+        .group_by(LearnerSkill.skill).order_by(func.avg(LearnerSkill.score)))]
+    series: dict[tuple, list[float]] = {}
+    for sid, sk, sc in db.execute(select(SkillAssessment.student_id, SkillAssessment.skill, SkillAssessment.score)
+                                  .where(SkillAssessment.source == AssessmentSource.INSTRUCTOR).order_by(SkillAssessment.assessed_at)):
+        series.setdefault((sid, sk.value), []).append(sc)
+    gain: dict[str, list[float]] = {}
+    for (sid, sk), v in series.items():
+        if len(v) >= 2:
+            gain.setdefault(sk, []).append(v[-1] - v[0])
+    improvement = sorted([{"skill": k, "avg_gain": round(sum(v) / len(v), 1), "learners": len(v)} for k, v in gain.items()],
+                         key=lambda r: -r["avg_gain"])
+    extra = [{"course": c, "extra_lessons": int(n or 0), "enrollments": e} for c, n, e in db.execute(
+        select(Course.name, func.sum(Enrollment.extra_lessons_purchased), func.count()).join(Course, Course.id == Enrollment.course_id)
+        .group_by(Course.name))]
+    perf = [{"instructor_id": i.id, "name": i.full_name, **analytics_svc.instructor_performance(db, i.id)}
+            for i in db.scalars(select(Instructor).order_by(Instructor.full_name))]
+    return {"weak_skills": weak, "training_improvement": improvement, "extra_lessons": extra, "instructor_performance": perf,
+            "sources": {"official": "test_results (RTO examiner)", "internal": "skill_assessments (source INSTRUCTOR)",
+                        "generated": "failure analysis plans (/tests/analyze) are recommendations, not predictions"}}

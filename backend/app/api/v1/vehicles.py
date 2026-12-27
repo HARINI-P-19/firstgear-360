@@ -8,7 +8,8 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.deps import ADMIN, ANY, OFFICE, TEACHING, get_or_404, require_roles
+from app.core.deps import ADMIN, ANY, OFFICE, TEACHING, get_or_404, require_roles, student_of
+from app.models.enums import RoleName
 from app.core.time import local_tz, now_utc
 from app.models import Lesson, MaintenanceRecord, TrafficFine, User, Vehicle, VehicleAdaptation, VehicleHealthSnapshot
 from app.models.enums import AdaptationType, FleetStatus, HealthStatus, LessonStatus, MaintenanceKind, VehicleType
@@ -38,6 +39,8 @@ class VehicleIn(BaseModel):
 
 class VehiclePatch(BaseModel):
     odometer_km: int | None = Field(default=None, ge=0, le=2_000_000)
+    fuel_level_pct: int | None = Field(default=None, ge=0, le=100)
+    make_model: str | None = Field(default=None, min_length=2, max_length=80)
     insurance_expires_on: date | None = None
     puc_expires_on: date | None = None
     fitness_expires_on: date | None = None
@@ -45,9 +48,25 @@ class VehiclePatch(BaseModel):
     service_interval_km: int | None = Field(default=None, ge=500, le=50000)
 
 
+def _live(db: Session) -> tuple[set[int], set[int]]:
+    """Vehicles on a lesson right now, and vehicles with a lesson starting within 30 minutes."""
+    now = now_utc()
+    on, soon = set(), set()
+    for l in db.scalars(select(Lesson).where(Lesson.status == LessonStatus.SCHEDULED, Lesson.start_at <= now + timedelta(minutes=30),
+                                             Lesson.end_at >= now)):
+        (on if l.start_at <= now else soon).add(l.vehicle_id)
+    return on, soon
+
+
 @router.get("", response_model=list[VehicleOut])
-def list_vehicles(db: Session = Depends(get_db), _: User = Depends(require_roles(*ANY))):
-    return db.scalars(select(Vehicle).order_by(Vehicle.code)).unique().all()
+def list_vehicles(db: Session = Depends(get_db), user: User = Depends(require_roles(*ANY))):
+    """Learners see only vehicles allocated to their own lessons."""
+    q = select(Vehicle).order_by(Vehicle.code)
+    if user.role_name == RoleName.STUDENT:
+        me = student_of(db, user)
+        q = q.where(Vehicle.id.in_(select(Lesson.vehicle_id).where(Lesson.student_id == (me.id if me else -1))))
+    on, soon = _live(db)
+    return [VehicleOut.of(v, v.id in on, v.id in soon) for v in db.scalars(q).unique()]
 
 
 @router.post("", response_model=VehicleOut, status_code=201)
@@ -73,6 +92,11 @@ def update_vehicle(vehicle_id: int, body: VehiclePatch, db: Session = Depends(ge
     changes = body.model_dump(exclude_unset=True)
     if "odometer_km" in changes and changes["odometer_km"] < v.odometer_km:
         raise HTTPException(422, "Odometer cannot go backwards")
+    if changes.get("assigned_instructor_id") is not None:
+        from app.models import Instructor
+        i = get_or_404(db, Instructor, changes["assigned_instructor_id"])
+        if not (i.can_teach_car if v.vehicle_type.value == "CAR" else i.can_teach_scooter):
+            raise HTTPException(422, f"{i.full_name} is not qualified for this vehicle type")
     for k, val in changes.items():
         setattr(v, k, val)
     vehicle_health.recompute(db, v, user.id)
@@ -101,24 +125,34 @@ def set_status(vehicle_id: int, body: StatusIn, db: Session = Depends(get_db), u
 # ---------- health ----------
 @router.get("/health")
 def fleet_health(db: Session = Depends(get_db), user: User = Depends(require_roles(*TEACHING))):
+    """Read-only: scores are computed live and nothing is written. POST /vehicles/health/refresh stores changes."""
     out = []
+    on, soon = _live(db)
     for v in db.scalars(select(Vehicle).order_by(Vehicle.code)).unique():
-        r = vehicle_health.recompute(db, v, user.id)
+        r = vehicle_health.evaluate(db, v)
         out.append({"vehicle_id": v.id, "code": v.code, "registration_no": v.registration_no, "vehicle_type": v.vehicle_type.value,
-                    "fleet_status": v.fleet_status.value, **r})
-    db.commit()
+                    "make_model": v.make_model, "fleet_status": v.fleet_status.value, "stored_status": v.health_status.value,
+                    "display_status": VehicleOut.of(v, v.id in on, v.id in soon).display_status, "fuel_level_pct": v.fuel_level_pct,
+                    "assigned_instructor_id": v.assigned_instructor_id, **r})
     return out
+
+
+@router.post("/health/refresh")
+def refresh_health(db: Session = Depends(get_db), user: User = Depends(require_roles(*OFFICE))):
+    """Store today's health status for every vehicle (dates move on even when nothing is edited)."""
+    changed = vehicle_health.refresh_all(db, user.id)
+    db.commit()
+    return {"vehicles_changed": changed}
 
 
 @router.get("/{vehicle_id}/health")
 def vehicle_health_detail(vehicle_id: int, db: Session = Depends(get_db), user: User = Depends(require_roles(*TEACHING))):
     v = get_or_404(db, Vehicle, vehicle_id)
-    r = vehicle_health.recompute(db, v, user.id)
-    db.commit()
+    r = vehicle_health.evaluate(db, v)
     history = db.scalars(select(VehicleHealthSnapshot).where(VehicleHealthSnapshot.vehicle_id == v.id)
                          .order_by(VehicleHealthSnapshot.computed_at.desc()).limit(30)).all()
     records = db.scalars(select(MaintenanceRecord).where(MaintenanceRecord.vehicle_id == v.id).order_by(MaintenanceRecord.occurred_at.desc())).all()
-    return {"vehicle": VehicleOut.model_validate(v), "current": r,
+    return {"vehicle": VehicleOut.of(v), "current": r,
             "history": [{"score": h.score, "status": h.status.value, "at": h.computed_at} for h in history],
             "maintenance": [maint_out(m) for m in records]}
 

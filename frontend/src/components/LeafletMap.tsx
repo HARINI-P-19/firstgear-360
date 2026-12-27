@@ -5,7 +5,7 @@ import { CircleMarker, MapContainer, Polyline, TileLayer, Tooltip } from "react-
 export interface MapPoint { id: string | number; lat: number; lng: number; color: string; label: string; detail?: string; radius?: number }
 export interface MapLine { id: string | number; path: [number, number][]; color: string; label: string; weight?: number; dashed?: boolean }
 
-const TILE = process.env.NEXT_PUBLIC_TILE_URL ?? "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+const TILE = process.env.NEXT_PUBLIC_TILE_URL || "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
 
 export default function LeafletMap({ center, points = [], lines = [], height = 480, zoom = 14 }: {
   center: [number, number]; points?: MapPoint[]; lines?: MapLine[]; height?: number; zoom?: number;

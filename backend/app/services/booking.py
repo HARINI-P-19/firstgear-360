@@ -5,6 +5,7 @@ Hard constraints (never relaxed):
   H2 no instructor overlap                 H6 instructor available and on shift
   H3 no vehicle overlap                    H7 verified accessibility arrangements when profile is verified
   H4 instructor qualified + vehicle type matches course
+  H8 instructor not on approved leave that day   H9 no failed vehicle inspection awaiting clearance
 H2/H3 (and student overlap) are additionally enforced by PostgreSQL exclusion constraints.
 """
 from dataclasses import dataclass
@@ -14,12 +15,14 @@ from decimal import Decimal
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
-from app.core.config import get_settings
+from datetime import date
+
+from app.core import rules
 from app.core.time import now_utc, to_local, within_working_hours
-from app.models import (AccessibilityProfile, Course, Enrollment, Instructor, Lesson, MaintenanceRecord, Payment,
-                        Student, Vehicle)
-from app.models.enums import (EnrollmentStatus, FleetStatus, HealthStatus, LessonStatus, MaintenanceKind,
-                              VehicleType, VerificationStatus)
+from app.models import (AccessibilityProfile, Course, Enrollment, Instructor, InstructorLeaveRequest, Lesson, MaintenanceRecord,
+                        Payment, Refund, Student, Vehicle, VehicleInspection)
+from app.models.enums import (BALANCE_PURPOSES, EnrollmentStatus, FleetStatus, HealthStatus, InspectionResult, LeaveStatus,
+                              LessonStatus, MaintenanceKind, VehicleType, VerificationStatus)
 
 ACTIVE_STATUSES = (LessonStatus.SCHEDULED, LessonStatus.COMPLETED)
 CONSUMING_STATUSES = (LessonStatus.SCHEDULED, LessonStatus.COMPLETED, LessonStatus.LATE_CANCELLED, LessonStatus.NO_SHOW)
@@ -50,7 +53,7 @@ def lesson_countdown(db: Session, enrollment: Enrollment) -> Countdown:
 
 
 def extra_lesson_price(course: Course) -> Decimal:
-    return course.per_lesson_price if course.per_lesson_price is not None else get_settings().extra_lesson_fee
+    return course.per_lesson_price if course.per_lesson_price is not None else rules.get("extra_lesson_fee")
 
 
 def amount_billed(enrollment: Enrollment) -> Decimal:
@@ -58,7 +61,12 @@ def amount_billed(enrollment: Enrollment) -> Decimal:
 
 
 def amount_paid(db: Session, enrollment_id: int) -> Decimal:
-    return Decimal(db.scalar(select(func.coalesce(func.sum(Payment.amount), 0)).where(Payment.enrollment_id == enrollment_id)))
+    """Payments that count against the course balance, net of refunds. Test and licence fees are separate."""
+    paid = db.scalar(select(func.coalesce(func.sum(Payment.amount), 0)).where(
+        Payment.enrollment_id == enrollment_id, Payment.purpose.in_(BALANCE_PURPOSES)))
+    refunded = db.scalar(select(func.coalesce(func.sum(Refund.amount), 0)).join(Payment, Payment.id == Refund.payment_id).where(
+        Payment.enrollment_id == enrollment_id, Payment.purpose.in_(BALANCE_PURPOSES)))
+    return Decimal(paid) - Decimal(refunded)
 
 
 # ---------- hard-constraint checks ----------
@@ -72,8 +80,20 @@ def open_breakdown(db: Session, vehicle_id: int) -> bool:
         MaintenanceRecord.resolved.is_(False))) > 0
 
 
+def failed_inspection(db: Session, vehicle_id: int) -> VehicleInspection | None:
+    return db.scalar(select(VehicleInspection).where(VehicleInspection.vehicle_id == vehicle_id,
+                                                     VehicleInspection.result == InspectionResult.FAIL,
+                                                     VehicleInspection.cleared.is_(False)).order_by(VehicleInspection.id.desc()).limit(1))
+
+
 def vehicle_operational(db: Session, v: Vehicle) -> list[str]:
     errs = []
+    if failed_inspection(db, v.id):
+        errs.append(f"Vehicle {v.code} failed an inspection and awaits management clearance")
+    today = to_local(now_utc()).date()  # checked live: an expiry must block even before the nightly health refresh
+    for label, d in (("insurance", v.insurance_expires_on), ("fitness certificate", v.fitness_expires_on)):
+        if d is not None and d < today:
+            errs.append(f"Vehicle {v.code} {label} expired on {d.isoformat()}")
     if v.fleet_status in BLOCKING_FLEET:
         errs.append(f"Vehicle {v.code} is {v.fleet_status.value}")
     if v.health_status in BLOCKING_HEALTH:
@@ -107,9 +127,23 @@ def vehicle_static_errors(db: Session, course: Course, profile: AccessibilityPro
     return errs
 
 
+def leave_days(db: Session, lo: date, hi: date) -> dict[int, set[date]]:
+    """Approved instructor leave between lo and hi (inclusive), as {instructor_id: {dates}}."""
+    out: dict[int, set[date]] = {}
+    for r in db.scalars(select(InstructorLeaveRequest).where(InstructorLeaveRequest.status == LeaveStatus.APPROVED,
+                                                             InstructorLeaveRequest.start_date <= hi, InstructorLeaveRequest.end_date >= lo)):
+        d = max(r.start_date, lo)
+        while d <= min(r.end_date, hi):
+            out.setdefault(r.instructor_id, set()).add(d)
+            d += timedelta(days=1)
+    return out
+
+
 def instructor_static_errors(course: Course, profile: AccessibilityProfile | None, i: Instructor,
-                             start: datetime, end: datetime) -> list[str]:
+                             start: datetime, end: datetime, on_leave: set[date] | None = None) -> list[str]:
     errs = []
+    if on_leave and to_local(start).date() in on_leave:
+        errs.append(f"Instructor {i.full_name} is on approved leave that day")
     if not instructor_qualified(i, course.vehicle_type):
         errs.append(f"Instructor {i.full_name} is not qualified for {course.vehicle_type.value}")
     if not i.is_available:
@@ -123,13 +157,16 @@ def instructor_static_errors(course: Course, profile: AccessibilityProfile | Non
 
 
 def static_errors(db: Session, course: Course, profile: AccessibilityProfile | None, i: Instructor, v: Vehicle,
-                  start: datetime, end: datetime, check_vehicle: bool = True) -> list[str]:
-    """Checks that don't depend on other bookings (H1, H4, H5, H6, H7)."""
+                  start: datetime, end: datetime, check_vehicle: bool = True, on_leave: set[date] | None = None) -> list[str]:
+    """Checks that don't depend on other bookings (H1, H4-H9)."""
     errs = []
     if not within_working_hours(start, end):
-        errs.append("Lesson must be within working hours (06:00-20:00)")
+        errs.append(f"Lesson must be within working hours ({rules.get('open_hour'):02d}:00-{rules.get('close_hour'):02d}:00)")
     errs += vehicle_static_errors(db, course, profile, v, check_vehicle)
-    errs += instructor_static_errors(course, profile, i, start, end)
+    if on_leave is None:
+        d = to_local(start).date()
+        on_leave = leave_days(db, d, d).get(i.id, set())
+    errs += instructor_static_errors(course, profile, i, start, end, on_leave)
     return errs
 
 
@@ -168,7 +205,7 @@ def validate_booking(db: Session, enrollment: Enrollment, instructor: Instructor
 def cancellation_outcome(lesson: Lesson, at: datetime | None = None) -> LessonStatus:
     """Cancellation under `late_cancel_hours` (default 3h) before start counts as a used lesson."""
     at = at or now_utc()
-    return LessonStatus.LATE_CANCELLED if lesson.start_at - at < timedelta(hours=get_settings().late_cancel_hours) else LessonStatus.CANCELLED
+    return LessonStatus.LATE_CANCELLED if lesson.start_at - at < timedelta(hours=rules.get("late_cancel_hours")) else LessonStatus.CANCELLED
 
 
 class BusyIndex:

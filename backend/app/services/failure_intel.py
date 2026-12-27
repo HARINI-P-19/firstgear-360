@@ -16,6 +16,7 @@ from datetime import timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core import rules
 from app.core.config import get_settings
 from app.models import TestResult
 from app.models.enums import SkillCode, TestOutcome, TestType
@@ -93,7 +94,7 @@ def analyze(db: Session, student_id: int) -> dict:
     extra = max(1, min(6, math.ceil(gap_sum / 40))) if weak else 0
     retest = None
     if latest_fail:
-        retest = latest_fail.retest_eligible_on or (latest_fail.test_date + timedelta(days=get_settings().retest_wait_days))
+        retest = latest_fail.retest_eligible_on or (latest_fail.test_date + timedelta(days=rules.get("retest_wait_days")))
     return {
         "official_results": [{"id": r.id, "test_type": r.test_type.value, "attempt_no": r.attempt_no, "test_date": r.test_date,
                               "outcome": r.outcome.value, "rto_office": r.rto_office, "examiner_remarks": r.examiner_remarks,

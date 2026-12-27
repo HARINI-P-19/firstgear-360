@@ -19,8 +19,11 @@ from app.services.audit import audit, notify
 from app.services.scheduler import Request, optimize
 
 
-def affected_lessons(db: Session, *, vehicle_id: int | None = None, instructor_id: int | None = None) -> list[Lesson]:
+def affected_lessons(db: Session, *, vehicle_id: int | None = None, instructor_id: int | None = None,
+                     window: tuple[datetime, datetime] | None = None) -> list[Lesson]:
     q = select(Lesson).where(Lesson.status == LessonStatus.SCHEDULED, Lesson.end_at > now_utc())
+    if window:
+        q = q.where(Lesson.start_at >= window[0], Lesson.start_at < window[1])
     if vehicle_id:
         q = q.where(Lesson.vehicle_id == vehicle_id)
     if instructor_id:
@@ -29,8 +32,10 @@ def affected_lessons(db: Session, *, vehicle_id: int | None = None, instructor_i
 
 
 def propose(db: Session, *, trigger: str, actor_id: int | None, vehicle_id: int | None = None,
-            instructor_id: int | None = None) -> ReallocationProposal:
-    lessons = affected_lessons(db, vehicle_id=vehicle_id, instructor_id=instructor_id)
+            instructor_id: int | None = None, window: tuple[datetime, datetime] | None = None) -> ReallocationProposal:
+    """Substitute ranking happens inside CP-SAT: qualification, shift, leave and existing bookings are hard
+    constraints; same time slot, the learner's preferred instructor and balanced workload are preferred."""
+    lessons = affected_lessons(db, vehicle_id=vehicle_id, instructor_id=instructor_id, window=window)
     changes, unresolved = [], []
     if lessons:
         reqs = [Request(enrollment_id=l.enrollment_id, preferred_start=l.start_at, window_minutes=120,
@@ -86,6 +91,18 @@ def apply(db: Session, p: ReallocationProposal, actor_id: int) -> ReallocationPr
         if stu.user_id:
             notify(db, user_id=stu.user_id, kind="LESSON_CHANGED", title="Your lesson was rescheduled",
                    body=f"New time {to_local(start):%d %b %H:%M} with {c['to']['instructor_name']} in {c['to']['vehicle_code']}",
+                   entity_type="lesson", entity_id=l.id)
+        new_i, old_i = db.get(Instructor, c["to"]["instructor_id"]), db.get(Instructor, c["from"]["instructor_id"])
+        if new_i and new_i.user_id and new_i.id != (old_i.id if old_i else None):
+            notify(db, user_id=new_i.user_id, kind="SUBSTITUTION_ASSIGNED", title="Substitution assigned to you",
+                   body=f"{c['student_name']} at {to_local(start):%d %b %H:%M} in {c['to']['vehicle_code']} (covering {c['from']['instructor_name']})",
+                   entity_type="lesson", entity_id=l.id)
+        if old_i and old_i.user_id and new_i and new_i.id == old_i.id:
+            notify(db, user_id=old_i.user_id, kind="LESSON_CHANGED", title="Lesson changed",
+                   body=f"{c['student_name']}: now {to_local(start):%d %b %H:%M} in {c['to']['vehicle_code']}", entity_type="lesson", entity_id=l.id)
+        elif old_i and old_i.user_id:
+            notify(db, user_id=old_i.user_id, kind="LESSON_REASSIGNED", title="Lesson reassigned",
+                   body=f"{c['student_name']} {c['from']['start_at'][:16].replace('T', ' ')} now with {c['to']['instructor_name']}",
                    entity_type="lesson", entity_id=l.id)
         audit(db, actor_id, "lesson.reallocated", "lesson", l.id, proposal=p.id, frm=c["from"], to=c["to"])
     if problems:

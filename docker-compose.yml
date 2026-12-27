@@ -1,6 +1,8 @@
 # One-command local stack (all on one machine). For the 3-machine setup see docs/TASK_ALLOCATION.md.
+#   cp .env.example .env   # then set JWT_SECRET, FLEET_INGEST_KEY and POSTGRES_PASSWORD
 #   docker compose up -d --build
-#   docker compose exec backend python -m scripts.seed
+#   docker compose exec backend python -m scripts.seed      # optional demo data
+# Open http://localhost:3000. The browser only talks to the frontend; it proxies /api/v1 to the backend.
 # Optional local AI (CPU-only in Docker; on Machine 1 run Ollama natively for the GPU):
 #   docker compose --profile ai up -d && docker compose exec ollama ollama pull gemma3:4b
 services:
@@ -8,9 +10,9 @@ services:
     image: postgres:16
     environment:
       POSTGRES_USER: firstgear
-      POSTGRES_PASSWORD: firstgear
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: firstgear
-    ports: ["5432:5432"]
+    ports: ["127.0.0.1:5432:5432"]
     volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U firstgear"]
@@ -21,13 +23,18 @@ services:
     build: ./backend
     env_file: ./backend/.env.example
     environment:
-      DATABASE_URL: postgresql+psycopg://firstgear:firstgear@db:5432/firstgear
+      ENVIRONMENT: ${ENVIRONMENT:-demo}
+      DATABASE_URL: postgresql+psycopg://firstgear:${POSTGRES_PASSWORD}@db:5432/firstgear
       OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      FLEET_INGEST_KEY: ${FLEET_INGEST_KEY:?set FLEET_INGEST_KEY in .env}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      # the frontend container proxies browser requests; trust its X-Forwarded-For for login throttling
+      TRUSTED_PROXIES: 127.0.0.1/32,172.16.0.0/12
       CORS_ORIGINS: http://localhost:3000
-      JWT_SECRET: ${JWT_SECRET:-docker-demo-secret-change-me-0123456789abcdef}
-      FLEET_INGEST_KEY: ${FLEET_INGEST_KEY:-dev-fleet-key}
     depends_on:
       db: { condition: service_healthy }
+    # Published for GPS devices and the CARLA bridge on the LAN (X-Device-Key). Browsers use the frontend.
     ports: ["8000:8000"]
     volumes: [uploads:/app/uploads]
 
@@ -35,7 +42,10 @@ services:
     build:
       context: ./frontend
       args:
-        NEXT_PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:8000/api/v1}
+        API_PROXY_TARGET: http://backend:8000
+        NEXT_PUBLIC_TILE_URL: ${TILE_URL:-}  # empty = OpenStreetMap online tiles
+        NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:-}
+        NEXT_PUBLIC_DEMO_LOGINS: ${DEMO_LOGINS:-true}
     depends_on: [backend]
     ports: ["3000:3000"]
 

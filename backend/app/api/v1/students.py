@@ -7,14 +7,15 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.core.config import get_settings
+from app.core import rules
 from app.core.database import get_db
-from app.core.deps import ANY, OFFICE, TEACHING, ensure_student_access, get_or_404, require_roles, student_of
+from app.core.deps import (ANY, OFFICE, TEACHING, ensure_student_access, get_or_404, instructor_of, require_roles, student_of,
+                           taught_students_stmt)
 from app.core.security import hash_password
 from app.models import Course, Enrollment, Instructor, Role, Student, User
 from app.models.enums import EnrollmentStatus, RoleName
 from app.schemas.common import Lat, Lng, PersonName, Phone, StudentOut
-from app.services import booking
+from app.services import booking, licences
 from app.services.audit import audit, notify
 
 router = APIRouter(tags=["students"])
@@ -121,6 +122,8 @@ def enroll(db: Session, student: Student, course: Course, lessons: int | None, a
                                                   Enrollment.status == EnrollmentStatus.ACTIVE))
     if existing:
         raise HTTPException(409, f"Student already has an active {course.name} enrollment")
+    if course.discount_percent:  # configured course discount, applied once at enrolment
+        fee = (fee * (100 - course.discount_percent) / 100).quantize(Decimal("0.01"))
     e = Enrollment(student_id=student.id, course_id=course.id, lessons_included=n, fee_total=fee)
     db.add(e)
     db.flush()
@@ -179,8 +182,11 @@ def register_student(body: StudentIn, db: Session = Depends(get_db), user: User 
 
 @router.get("/students")
 def list_students(q: str | None = Query(default=None, max_length=60), limit: int = Query(50, ge=1, le=200),
-                  offset: int = Query(0, ge=0), db: Session = Depends(get_db), _: User = Depends(require_roles(*TEACHING))):
+                  offset: int = Query(0, ge=0), db: Session = Depends(get_db), user: User = Depends(require_roles(*TEACHING))):
     stmt = select(Student)
+    if user.role_name == RoleName.INSTRUCTOR:  # only learners this instructor teaches or is assigned to
+        me = instructor_of(db, user)
+        stmt = stmt.where(Student.id.in_(taught_students_stmt(me.id if me else -1)))
     if q:
         like = f"%{q}%"
         stmt = stmt.where(or_(Student.full_name.ilike(like), Student.phone.ilike(like)))
@@ -216,6 +222,12 @@ def update_student(student_id: int, body: StudentPatch, db: Session = Depends(ge
         raise HTTPException(403, "Instructors cannot edit student details")
     s = get_or_404(db, Student, student_id)
     changes = body.model_dump(exclude_unset=True)
+    if user.role_name == RoleName.STUDENT and "preferred_instructor_id" in changes:
+        raise HTTPException(403, "Your instructor is assigned by the office")
+    if changes.get("preferred_instructor_id") is not None and not db.get(Instructor, changes["preferred_instructor_id"]):
+        raise HTTPException(422, "Instructor not found")
+    if changes.get("needs_pickup") and (changes.get("pickup_lat", s.pickup_lat) is None):
+        raise HTTPException(422, "Set a pickup location before turning on home pickup")
     for k, v in changes.items():
         setattr(s, k, v)
     audit(db, user.id, "student.updated", "student", s.id, fields=list(changes))
@@ -227,6 +239,14 @@ def update_student(student_id: int, body: StudentPatch, db: Session = Depends(ge
 def enroll_student(student_id: int, body: EnrollIn, db: Session = Depends(get_db), user: User = Depends(require_roles(*OFFICE))):
     s = get_or_404(db, Student, student_id)
     e = enroll(db, s, get_or_404(db, Course, body.course_id), body.lessons, user.id)
+    from app.models import Enquiry
+    from app.models.enums import EnquiryStatus
+    for q in db.scalars(select(Enquiry).where(Enquiry.converted_student_id == s.id, Enquiry.course_interest_id == body.course_id,
+                                              Enquiry.status.in_([EnquiryStatus.NEW, EnquiryStatus.CONTACTED, EnquiryStatus.FOLLOW_UP]))):
+        q.status = EnquiryStatus.CONVERTED  # the learner's portal request is fulfilled
+    if s.user_id:
+        notify(db, user_id=s.user_id, kind="ENROLLED", title="Enrolment confirmed", body=f"You are enrolled in {e.course.name}",
+               entity_type="enrollment", entity_id=e.id)
     db.commit()
     return enrollment_out(db, e)
 
@@ -267,7 +287,8 @@ def update_licence(enrollment_id: int, body: LicenceIn, db: Session = Depends(ge
     for k, v in body.model_dump(exclude_unset=True).items():
         setattr(e, k, v)
     if e.learner_licence_issued_on:
-        e.learner_licence_expires_on = e.learner_licence_issued_on + timedelta(days=get_settings().ll_validity_days)
+        e.learner_licence_expires_on = e.learner_licence_issued_on + timedelta(days=rules.get("ll_validity_days"))
+    licences.sync_from_enrollment(db, e, user.id)
     audit(db, user.id, "enrollment.licence_updated", "enrollment", e.id)
     db.commit()
     return enrollment_out(db, e)
@@ -277,8 +298,8 @@ def update_licence(enrollment_id: int, body: LicenceIn, db: Session = Depends(ge
 def licence_tracker(db: Session = Depends(get_db), _: User = Depends(require_roles(*OFFICE))):
     """Learner's licence deadlines: expiry and earliest driving-test date (configurable rules)."""
     from datetime import timedelta
-    s = get_settings()
-    today = date.today()
+    from app.core.time import today_local
+    today = today_local()
     rows = db.scalars(select(Enrollment).where(Enrollment.status == EnrollmentStatus.ACTIVE)).all()
     out = []
     for e in rows:
@@ -292,7 +313,7 @@ def licence_tracker(db: Session = Depends(get_db), _: User = Depends(require_rol
         elif not e.learner_licence_issued_on:
             item["stage"], item["alert"] = "LL_PENDING", "Learner's licence not yet issued"
         else:
-            eligible = e.learner_licence_issued_on + timedelta(days=s.ll_min_days_before_dl_test)
+            eligible = e.learner_licence_issued_on + timedelta(days=rules.get("ll_min_days_before_dl_test"))
             days_left = (e.learner_licence_expires_on - today).days
             item["dl_test_eligible_on"] = eligible
             item["days_to_expiry"] = days_left
@@ -305,8 +326,11 @@ def licence_tracker(db: Session = Depends(get_db), _: User = Depends(require_rol
 
 @router.get("/enrollments")
 def list_enrollments(active_only: bool = True, vehicle_type: str | None = None, db: Session = Depends(get_db),
-                     _: User = Depends(require_roles(*TEACHING))):
+                     user: User = Depends(require_roles(*TEACHING))):
     q = select(Enrollment).order_by(Enrollment.id)
+    if user.role_name == RoleName.INSTRUCTOR:
+        me = instructor_of(db, user)
+        q = q.where(Enrollment.student_id.in_(taught_students_stmt(me.id if me else -1)))
     if active_only:
         q = q.where(Enrollment.status == EnrollmentStatus.ACTIVE)
     out = []

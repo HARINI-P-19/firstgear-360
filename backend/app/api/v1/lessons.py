@@ -7,12 +7,12 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.deps import ANY, TEACHING, ensure_student_access, get_or_404, instructor_of, require_roles, student_of
+from app.core.deps import ANY, OFFICE, TEACHING, ensure_student_access, get_or_404, instructor_of, is_office, require_roles, student_of
 from app.core.time import local_tz, now_utc, to_local
-from app.models import Enrollment, Instructor, Lesson, LessonAttendance, LessonFeedback, User, Vehicle
-from app.models.enums import AllocationSource, AssessmentSource, FleetStatus, LessonStatus, RoleName, SkillCode
+from app.models import Enrollment, Instructor, Lesson, LessonAttendance, LessonFeedback, SkillAssessment, User, Vehicle
+from app.models.enums import AllocationSource, AssessmentSource, CancelCategory, FleetStatus, LessonStatus, QueueSource, RoleName, SkillCode
 from app.schemas.common import LessonOut
-from app.services import booking, skills as skill_svc
+from app.services import booking, leave as leave_svc, skills as skill_svc
 from app.services.audit import audit, notify
 
 router = APIRouter(prefix="/lessons", tags=["lessons"])
@@ -102,7 +102,7 @@ def list_lessons(day: date | None = None, date_from: date | None = None, date_to
     if user.role_name == RoleName.STUDENT:
         me = student_of(db, user)
         q = q.where(Lesson.student_id == (me.id if me else -1))
-    elif mine and user.role_name == RoleName.INSTRUCTOR:
+    elif user.role_name == RoleName.INSTRUCTOR:  # instructors see their own schedule only
         me = instructor_of(db, user)
         q = q.where(Lesson.instructor_id == (me.id if me else -1))
     for col, val in ((Lesson.instructor_id, instructor_id), (Lesson.student_id, student_id), (Lesson.vehicle_id, vehicle_id), (Lesson.status, status)):
@@ -113,19 +113,33 @@ def list_lessons(day: date | None = None, date_from: date | None = None, date_to
 
 class CancelIn(BaseModel):
     reason: str = Field(min_length=3, max_length=200)
+    school_fault: bool = Field(False, description="Office only: school-side cancellation. Never counted as used; "
+                                                   "the learner joins the recovery queue at priority 2.")
 
 
 @router.post("/{lesson_id}/cancel", response_model=LessonOut)
 def cancel(lesson_id: int, body: CancelIn, db: Session = Depends(get_db), user: User = Depends(require_roles(*ANY))):
     l = get_or_404(db, Lesson, lesson_id)
     ensure_student_access(db, user, l.student_id)
+    if user.role_name == RoleName.INSTRUCTOR:
+        raise HTTPException(403, "Instructors report a learner's absence through Leave Management")
+    if body.school_fault and not is_office(user):
+        raise HTTPException(403, "Only the office can record a school-side cancellation")
     if l.status != LessonStatus.SCHEDULED:
         raise HTTPException(409, f"Lesson is {l.status.value}")
     if l.start_at <= now_utc():
         raise HTTPException(409, "Lesson has already started; mark attendance instead")
-    l.status = booking.cancellation_outcome(l)
+    l.status = LessonStatus.CANCELLED if body.school_fault else booking.cancellation_outcome(l)
     l.cancelled_at, l.cancel_reason = now_utc(), body.reason
-    audit(db, user.id, "lesson.cancelled", "lesson", l.id, outcome=l.status.value, reason=body.reason)
+    l.cancel_category = (CancelCategory.SCHOOL if body.school_fault else CancelCategory.STUDENT).value
+    db.flush()
+    audit(db, user.id, "lesson.cancelled", "lesson", l.id, outcome=l.status.value, reason=body.reason, school_fault=body.school_fault)
+    if body.school_fault:
+        leave_svc.enqueue(db, db.get(Enrollment, l.enrollment_id), QueueSource.SCHOOL_MISSED, user.id, missed_lesson_id=l.id,
+                          note=body.reason)
+    # the freed slot goes to the recovery queue (sick-leave learners first)
+    leave_svc.release_slot(db, start=l.start_at, end=l.end_at, instructor_id=l.instructor_id, vehicle_id=l.vehicle_id,
+                           released_from_lesson_id=l.id, exclude_student_ids={l.student_id})
     if l.instructor.user_id:
         notify(db, user_id=l.instructor.user_id, kind="LESSON_CANCELLED", title="Lesson cancelled",
                body=f"{l.student.full_name} {to_local(l.start_at):%d %b %H:%M}" + (" (late: counted as used)" if l.status == LessonStatus.LATE_CANCELLED else ""),
@@ -185,6 +199,9 @@ class AttendanceIn(BaseModel):
     attended: bool
     km_driven: float | None = Field(default=None, ge=0, le=300)
     summary: str | None = Field(default=None, max_length=2000)
+    observations: str | None = Field(default=None, max_length=2000)
+    weaknesses: str | None = Field(default=None, max_length=1000)
+    recommended_practice: str | None = Field(default=None, max_length=1000)
     skills: list[SkillScoreIn] = Field(default_factory=list, max_length=12)
 
 
@@ -206,8 +223,10 @@ def mark_attendance(lesson_id: int, body: AttendanceIn, db: Session = Depends(ge
         raise HTTPException(422, "Cannot assess skills for a lesson the learner did not attend")
     l.status = LessonStatus.COMPLETED if body.attended else LessonStatus.NO_SHOW
     db.add(LessonAttendance(lesson_id=l.id, attended=body.attended, marked_by=user.id, km_driven=body.km_driven))
-    if body.summary:
-        db.add(LessonFeedback(lesson_id=l.id, instructor_id=l.instructor_id, summary=body.summary))
+    if body.summary or body.observations or body.weaknesses or body.recommended_practice:
+        db.add(LessonFeedback(lesson_id=l.id, instructor_id=l.instructor_id, summary=body.summary or "",
+                              observations=body.observations, weaknesses=body.weaknesses,
+                              recommended_practice=body.recommended_practice))
     for s in body.skills:
         skill_svc.record(db, student_id=l.student_id, skill=s.skill, score=s.score, source=AssessmentSource.INSTRUCTOR,
                          assessor_user_id=user.id, lesson_id=l.id, notes=s.notes)
@@ -218,3 +237,53 @@ def mark_attendance(lesson_id: int, body: AttendanceIn, db: Session = Depends(ge
     audit(db, user.id, "lesson.attendance", "lesson", l.id, attended=body.attended, skills=len(body.skills))
     db.commit()
     return LessonOut.of(l)
+
+
+@router.get("/{lesson_id}")
+def lesson_detail(lesson_id: int, db: Session = Depends(get_db), user: User = Depends(require_roles(*ANY))):
+    """One lesson with attendance, instructor feedback and the skill scores recorded in it."""
+    l = get_or_404(db, Lesson, lesson_id)
+    ensure_student_access(db, user, l.student_id)
+    if user.role_name == RoleName.INSTRUCTOR:
+        me = instructor_of(db, user)
+        if not me or me.id != l.instructor_id:
+            raise HTTPException(403, "Not your lesson")
+    att = db.scalar(select(LessonAttendance).where(LessonAttendance.lesson_id == l.id))
+    fb = db.scalar(select(LessonFeedback).where(LessonFeedback.lesson_id == l.id))
+    scores = db.scalars(select(SkillAssessment).where(SkillAssessment.lesson_id == l.id).order_by(SkillAssessment.skill)).all()
+    return {"lesson": LessonOut.of(l).model_dump(mode="json"),
+            "attendance": {"attended": att.attended, "km_driven": att.km_driven, "marked_at": att.marked_at} if att else None,
+            "feedback": {"summary": fb.summary, "observations": fb.observations, "weaknesses": fb.weaknesses,
+                         "recommended_practice": fb.recommended_practice} if fb else None,
+            "skills": [{"skill": a.skill.value, "score": a.score, "notes": a.notes} for a in scores]}
+
+
+class FeedbackIn(BaseModel):
+    summary: str = Field(min_length=3, max_length=2000)
+    observations: str | None = Field(default=None, max_length=2000)
+    weaknesses: str | None = Field(default=None, max_length=1000)
+    recommended_practice: str | None = Field(default=None, max_length=1000)
+
+
+@router.put("/{lesson_id}/feedback")
+def save_feedback(lesson_id: int, body: FeedbackIn, db: Session = Depends(get_db), user: User = Depends(require_roles(*TEACHING))):
+    """Structured lesson feedback for a completed lesson (the lesson's instructor, or management)."""
+    l = get_or_404(db, Lesson, lesson_id)
+    if user.role_name == RoleName.INSTRUCTOR:
+        me = instructor_of(db, user)
+        if not me or me.id != l.instructor_id:
+            raise HTTPException(403, "Not your lesson")
+    if l.status != LessonStatus.COMPLETED:
+        raise HTTPException(409, "Feedback can be recorded for completed lessons only")
+    fb = db.scalar(select(LessonFeedback).where(LessonFeedback.lesson_id == l.id))
+    if fb is None:
+        fb = LessonFeedback(lesson_id=l.id, instructor_id=l.instructor_id, summary=body.summary)
+        db.add(fb)
+    for k, v in body.model_dump().items():
+        setattr(fb, k, v)
+    audit(db, user.id, "lesson.feedback", "lesson", l.id)
+    if l.student.user_id:
+        notify(db, user_id=l.student.user_id, kind="LESSON_FEEDBACK", title="New feedback from your instructor",
+               body=body.summary[:140], entity_type="lesson", entity_id=l.id)
+    db.commit()
+    return {"lesson_id": l.id, **body.model_dump()}

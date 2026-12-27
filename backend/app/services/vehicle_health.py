@@ -9,7 +9,9 @@ Every penalty is bounded and comes with a human-readable reason (stored in vehic
   breakdown_penalty    0..30  30 if a breakdown is unresolved, else 7 per breakdown in last 180 days (cap 21)
   compliance_penalty   0..40  insurance or fitness expired: 40, PUC expired: 20, any expiring in 15 days: 5 each
 
-Status precedence: UNDER_REPAIR (open breakdown) > UNSAFE (insurance/fitness expired or score < 40)
+A failed instructor inspection that management has not cleared makes the vehicle UNSAFE regardless of score.
+
+Status precedence: UNDER_REPAIR (open breakdown) > UNSAFE (failed inspection, insurance/fitness expired or score < 40)
 > MAINTENANCE_DUE (service overdue, PUC expired or score < 60) > INSPECTION_REQUIRED (anything expiring
 soon, recent breakdown or score < 80) > HEALTHY.
 """
@@ -24,9 +26,12 @@ from app.models.enums import HealthStatus, MaintenanceKind
 from app.services.audit import audit, notify
 
 
-def score_vehicle(v: Vehicle, records: list[MaintenanceRecord], today: date) -> dict:
-    reasons: dict[str, list[str]] = {"service": [], "maintenance": [], "breakdown": [], "compliance": []}
+def score_vehicle(v: Vehicle, records: list[MaintenanceRecord], today: date, failed_inspection: str | None = None) -> dict:
+    reasons: dict[str, list[str]] = {"service": [], "maintenance": [], "breakdown": [], "compliance": [], "inspection": []}
     flags = set()
+    if failed_inspection:
+        flags.add("failed_inspection")
+        reasons["inspection"].append(failed_inspection)
 
     # Service
     service = 0
@@ -89,7 +94,7 @@ def score_vehicle(v: Vehicle, records: list[MaintenanceRecord], today: date) -> 
     score = max(0, 100 - service - maintenance - breakdown - compliance)
     if "open_breakdown" in flags:
         status = HealthStatus.UNDER_REPAIR
-    elif "legal_expired" in flags or score < 40:
+    elif "legal_expired" in flags or "failed_inspection" in flags or score < 40:
         status = HealthStatus.UNSAFE
     elif "service_overdue" in flags or "puc_expired" in flags or score < 60:
         status = HealthStatus.MAINTENANCE_DUE
@@ -102,17 +107,42 @@ def score_vehicle(v: Vehicle, records: list[MaintenanceRecord], today: date) -> 
             "reasons": reasons, "formula": "100 - service - maintenance - breakdown - compliance"}
 
 
-def recompute(db: Session, v: Vehicle, actor_id: int | None = None) -> dict:
+def evaluate(db: Session, v: Vehicle) -> dict:
+    """Pure read: the current score and reasons, nothing written."""
+    from app.services.booking import failed_inspection
     records = list(db.scalars(select(MaintenanceRecord).where(MaintenanceRecord.vehicle_id == v.id)))
-    result = score_vehicle(v, records, to_local(now_utc()).date())
+    fi = failed_inspection(db, v.id)
+    failed = None
+    if fi:
+        bad = [k.replace("_", " ").lower() for k, it in fi.items.items() if (it or {}).get("status") == "FAIL"]
+        failed = f"Inspection #{fi.id} failed ({', '.join(bad) or 'see remarks'}); awaiting management clearance"
+    return score_vehicle(v, records, to_local(now_utc()).date(), failed)
+
+
+def recompute(db: Session, v: Vehicle, actor_id: int | None = None) -> dict:
+    """Re-score after a change. A history snapshot is stored only when the score or status actually changed."""
+    result = evaluate(db, v)
     new_status = HealthStatus(result["status"])
+    changed = new_status != v.health_status or result["score"] != v.health_score
     if new_status != v.health_status:
         audit(db, actor_id, "vehicle.health_status_changed", "vehicle", v.id, old=v.health_status.value, new=new_status.value,
               reasons=result["reasons"])
         if new_status in (HealthStatus.UNSAFE, HealthStatus.UNDER_REPAIR, HealthStatus.MAINTENANCE_DUE):
             notify(db, role="ADMIN", kind="VEHICLE_ALERT", title=f"{v.code} is {new_status.value}",
                    body="; ".join(sum(result["reasons"].values(), [])) or "Health status changed", entity_type="vehicle", entity_id=v.id)
+    has_history = db.scalar(select(VehicleHealthSnapshot.id).where(VehicleHealthSnapshot.vehicle_id == v.id).limit(1)) is not None
     v.health_status = new_status
     v.health_score = result["score"]
-    db.add(VehicleHealthSnapshot(vehicle_id=v.id, score=result["score"], status=new_status, breakdown=result))
+    if changed or not has_history:
+        db.add(VehicleHealthSnapshot(vehicle_id=v.id, score=result["score"], status=new_status, breakdown=result))
     return result
+
+
+def refresh_all(db: Session, actor_id: int | None = None) -> int:
+    """Daily-style refresh (dates move on even when nothing is edited). Returns how many vehicles changed status."""
+    n = 0
+    for v in db.scalars(select(Vehicle)).unique():
+        before = v.health_status
+        recompute(db, v, actor_id)
+        n += before != v.health_status
+    return n

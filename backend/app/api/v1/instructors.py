@@ -8,12 +8,12 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.deps import ADMIN, ANY, get_or_404, require_roles
+from app.core.deps import ADMIN, ANY, OFFICE, get_or_404, is_office, require_roles, student_of
 from app.core.security import hash_password
 from app.core.time import now_utc
-from app.models import Instructor, InstructorPayment, Lesson, Role, User
+from app.models import Instructor, InstructorLeaveRequest, InstructorPayment, Lesson, Role, Student, User, Vehicle
 from app.models.enums import LessonStatus, RoleName
-from app.schemas.common import InstructorOut, Lat, Lng, PersonName, Phone
+from app.schemas.common import InstructorOut, InstructorPublicOut, Lat, Lng, PersonName, Phone
 from app.services.audit import audit
 
 router = APIRouter(prefix="/instructors", tags=["instructors"])
@@ -23,6 +23,7 @@ class InstructorIn(BaseModel):
     full_name: PersonName
     phone: Phone
     licence_no: str | None = Field(default=None, pattern=r"^[A-Z0-9/-]{6,32}$")
+    experience_years: int | None = Field(default=None, ge=0, le=60)
     can_teach_car: bool = True
     can_teach_scooter: bool = False
     accessibility_certified: bool = False
@@ -46,6 +47,8 @@ class InstructorIn(BaseModel):
 
 class InstructorPatch(BaseModel):
     phone: Phone | None = None
+    licence_no: str | None = Field(default=None, pattern=r"^[A-Z0-9/-]{6,32}$")
+    experience_years: int | None = Field(default=None, ge=0, le=60)
     can_teach_car: bool | None = None
     can_teach_scooter: bool | None = None
     accessibility_certified: bool | None = None
@@ -55,9 +58,36 @@ class InstructorPatch(BaseModel):
     per_lesson_pay: Decimal | None = Field(default=None, ge=0, le=10000)
 
 
-@router.get("", response_model=list[InstructorOut])
-def list_instructors(db: Session = Depends(get_db), _: User = Depends(require_roles(*ANY))):
-    return db.scalars(select(Instructor).order_by(Instructor.id)).all()
+@router.get("")
+def list_instructors(db: Session = Depends(get_db), user: User = Depends(require_roles(*ANY))):
+    """Management: every field. Instructors: colleagues' public card. Learners: only instructors they deal with,
+    licence number masked, no pay."""
+    rows = db.scalars(select(Instructor).order_by(Instructor.id)).all()
+    if is_office(user):
+        return [InstructorOut.model_validate(i) for i in rows]
+    if user.role_name == RoleName.STUDENT:
+        me = student_of(db, user)
+        mine = set(db.scalars(select(Lesson.instructor_id).where(Lesson.student_id == (me.id if me else -1))))
+        if me and me.preferred_instructor_id:
+            mine.add(me.preferred_instructor_id)
+        rows = [i for i in rows if i.id in mine]
+    return [InstructorPublicOut.of(i) for i in rows]
+
+
+@router.get("/{instructor_id}/overview")
+def instructor_detail(instructor_id: int, db: Session = Depends(get_db), _: User = Depends(require_roles(*OFFICE))):
+    """Management view of one instructor: workload, performance, leave history, students and vehicles."""
+    from app.services import analytics_svc
+    i = get_or_404(db, Instructor, instructor_id)
+    leave = db.scalars(select(InstructorLeaveRequest).where(InstructorLeaveRequest.instructor_id == i.id)
+                       .order_by(InstructorLeaveRequest.start_date.desc()).limit(20)).all()
+    students = db.scalars(select(Student).where(Student.preferred_instructor_id == i.id).order_by(Student.full_name)).all()
+    vehicles = db.scalars(select(Vehicle).where(Vehicle.assigned_instructor_id == i.id).order_by(Vehicle.code)).unique().all()
+    return {"instructor": InstructorOut.model_validate(i), "performance": analytics_svc.instructor_performance(db, i.id),
+            "leave": [{"id": r.id, "start_date": r.start_date, "end_date": r.end_date, "reason": r.reason, "status": r.status.value}
+                      for r in leave],
+            "assigned_students": [{"id": s.id, "full_name": s.full_name} for s in students],
+            "assigned_vehicles": [{"id": v.id, "code": v.code, "registration_no": v.registration_no} for v in vehicles]}
 
 
 @router.post("", response_model=InstructorOut, status_code=201)
@@ -89,6 +119,11 @@ def update_instructor(instructor_id: int, body: InstructorPatch, db: Session = D
     changes = body.model_dump(exclude_unset=True)
     for k, v in changes.items():
         setattr(i, k, v)
+    try:
+        with db.begin_nested():
+            db.flush()
+    except IntegrityError:
+        raise HTTPException(409, "That licence number is already recorded for another instructor")
     if i.shift_end <= i.shift_start:
         raise HTTPException(422, "Shift end must be after shift start")
     audit(db, user.id, "instructor.updated", "instructor", i.id, fields=list(changes))

@@ -14,12 +14,15 @@ from app.core.config import get_settings
 from app.core.database import SessionLocal
 from app.core.security import hash_password
 from app.core.time import local_tz, now_utc
-from app.models import (AccessibilityProfile, Course, Enquiry, Enrollment, Instructor, LessonAttendance, LessonFeedback, Lesson,
-                        MaintenanceRecord, Payment, Role, RouteSegment, Student, TestFailureReason, TestResult, TrafficFine,
-                        User, Vehicle, VehicleAdaptation, VehicleLocation)
-from app.models.enums import (AllocationSource, AssessmentSource, EnquirySource, EnquiryStatus, FleetStatus, LessonStatus,
-                              LocationSource, MaintenanceKind, PaymentMethod, RoleName, SkillCode, SlopeCategory, TestOutcome,
-                              TestType, VehicleType, VerificationStatus)
+from app.models import (AccessibilityProfile, AccessibilityRequirement, Course, Enquiry, Enrollment, Expense, Instructor,
+                        InstructorLeaveRequest, LessonAttendance, LessonFeedback, Lesson, MaintenanceRecord, Payment, Role, RouteSegment,
+                        SickLeaveRequest, SlotRecoveryEntry, Student, TestBooking, TestFailureReason, TestResult, TrafficFine, User,
+                        Vehicle, VehicleAdaptation, VehicleInspection, VehicleLocation)
+from app.models.enums import (AllocationSource, AssessmentSource, EnquirySource, EnquiryStatus, ExpenseCategory, FleetStatus,
+                              InspectionResult, LeaveStatus, LessonStatus, LocationSource, MaintenanceKind, PaymentMethod, QueueSource,
+                              QueueStatus, RoleName, SickLeaveMethod, SkillCode, SlopeCategory, TestBookingStatus, TestOutcome, TestType,
+                              VehicleType, VerificationStatus)
+from app.services import licences as licence_svc
 from app.services import skills as skill_svc, vehicle_health
 from app.services.geo import path_length_m
 
@@ -93,10 +96,14 @@ def main() -> None:
 
     # ---- courses (FirstGear spec) ----
     courses = {
-        "TW": Course(code="TW", name="Two-Wheeler", vehicle_type=VehicleType.SCOOTER, lesson_count=10, lesson_minutes=30, price=Decimal("3500")),
-        "CL": Course(code="CL", name="Car Learner", vehicle_type=VehicleType.CAR, lesson_count=20, lesson_minutes=45, price=Decimal("7500")),
-        "CLL": Course(code="CLL", name="Car + Licence", vehicle_type=VehicleType.CAR, lesson_count=20, lesson_minutes=45, price=Decimal("10500"), includes_licence=True),
-        "REF": Course(code="REF", name="Refresher", vehicle_type=VehicleType.CAR, lesson_count=0, lesson_minutes=60, price=Decimal("700"), per_lesson_price=Decimal("700")),
+        "TW": Course(code="TW", name="Two-Wheeler", vehicle_type=VehicleType.SCOOTER, lesson_count=10, lesson_minutes=30, price=Decimal("3500"),
+                     duration_weeks=3, description="Scooter basics to confident city riding"),
+        "CL": Course(code="CL", name="Car Learner", vehicle_type=VehicleType.CAR, lesson_count=20, lesson_minutes=45, price=Decimal("7500"),
+                     duration_weeks=6, simulator_sessions=2, description="Complete car training from first drive to city traffic"),
+        "CLL": Course(code="CLL", name="Car + Licence", vehicle_type=VehicleType.CAR, lesson_count=20, lesson_minutes=45, price=Decimal("10500"), includes_licence=True,
+                      duration_weeks=8, simulator_sessions=2, description="Car training plus learner's and driving licence assistance"),
+        "REF": Course(code="REF", name="Refresher", vehicle_type=VehicleType.CAR, lesson_count=0, lesson_minutes=60, price=Decimal("700"), per_lesson_price=Decimal("700"),
+                      pickup_option="INCLUDED", description="Pay-per-lesson refresher for licence holders"),
     }
     db.add_all(courses.values())
 
@@ -107,7 +114,7 @@ def main() -> None:
     for k, n in enumerate(inames):
         i = Instructor(full_name=n, phone=phone(), licence_no=f"TN09{2010 + k}{R.randint(100000, 999999)}",
                        can_teach_car=k < 8, can_teach_scooter=k >= 6 or k in (1, 3), accessibility_certified=k in (1, 4),
-                       sign_language_basic=k == 1, per_lesson_pay=Decimal("150" if k < 8 else "100"),
+                       sign_language_basic=k == 1, per_lesson_pay=Decimal("150" if k < 8 else "100"), experience_years=3 + (k * 7) % 15,
                        base_lat=S.school_lat + R.uniform(-0.02, 0.02), base_lng=S.school_lng + R.uniform(-0.02, 0.02), is_demo=True,
                        shift_start=time(6, 0) if k % 2 == 0 else time(8, 0), shift_end=time(14, 0) if k % 2 == 0 else time(20, 0))
         if k in (0, 1, 6):
@@ -142,6 +149,8 @@ def main() -> None:
     vehicles[8].insurance_expires_on = TODAY - timedelta(days=3)            # insurance expired -> UNSAFE
     vehicles[8].fleet_status = FleetStatus.MAINTENANCE
     vehicles[16].fleet_status = FleetStatus.OFFLINE
+    for k, v in enumerate(vehicles):
+        v.fuel_level_pct = R.choice([35, 50, 65, 80, 95]) if k != 4 else 18
     db.add_all(vehicles)
     db.flush()
     # adaptations (verified by a certifying workshop) on the two automatics
@@ -259,7 +268,8 @@ def main() -> None:
     # Accessibility persona: verified profile for student 3 (short stature) -> FG-C12
     acc_student = students[2][0]
     db.add(AccessibilityProfile(student_id=acc_student.id, consent_given=True, consent_at=now_utc() - timedelta(days=20),
-                                needs=["SHORT_STATURE"], required_adaptations=["PEDAL_EXTENSIONS", "ADJUSTABLE_SEAT_CUSHION"],
+                                requirements=[AccessibilityRequirement(need="SHORT_STATURE"), AccessibilityRequirement(need="PEDAL_REACH")],
+                                required_adaptations=["PEDAL_EXTENSIONS", "ADJUSTABLE_SEAT_CUSHION"],
                                 requires_accessibility_certified_instructor=True, visual_instructions=False,
                                 notes="Prefers seat set before lesson (demo)", status=VerificationStatus.VERIFIED,
                                 verified_by_user_id=admin.id, verifier_name="Dr. R. Sundar, OT (demo)", verified_at=now_utc() - timedelta(days=18)))
@@ -317,6 +327,72 @@ def main() -> None:
                           created_by=staff.id))
             db.flush()
 
+    # ---- demo personas for the three dashboards ----
+    # Student A (student1 login) is assigned to Ravi (instructor1); Student B (student2) to Fathima (instructor2)
+    (sA, eA), (sB, eB) = students[0], students[1]
+    sA.preferred_instructor_id, sB.preferred_instructor_id = instructors[0].id, instructors[1].id
+    sA.needs_pickup = True
+    ravi, carA = instructors[0], cars[0]
+    for n, back in enumerate((9, 6, 3)):
+        st = dt(TODAY - timedelta(days=back), 12)
+        l = Lesson(enrollment_id=eA.id, student_id=sA.id, instructor_id=ravi.id, vehicle_id=carA.id, start_at=st, end_at=st + timedelta(minutes=45),
+                   status=LessonStatus.COMPLETED, allocation_source=AllocationSource.MANUAL, created_by=staff.id)
+        db.add(l)
+        db.flush()
+        lesson_count += 1
+        db.add(LessonAttendance(lesson_id=l.id, attended=True, marked_by=ravi.user_id, km_driven=8.5))
+        db.add(LessonFeedback(lesson_id=l.id, instructor_id=ravi.id, summary=["Good first road session (demo).", "Smoother clutch work (demo).",
+                                                                            "Confident in traffic; hill starts still roll back (demo)."][n],
+                              observations=["Checks mirrors well", "Biting point found faster", "Good lane discipline"][n],
+                              weaknesses=["Clutch release abrupt", "Rolls back on slopes", "Hill start under pressure"][n],
+                              recommended_practice=["Biting-point drill", "Handbrake hill starts on a gentle slope", "Progressive slopes"][n]))
+        for sk, base in (("CLUTCH_CONTROL", 40), ("HILL_START", 20), ("STEERING", 60), ("TRAFFIC_AWARENESS", 65)):
+            skill_svc.record(db, student_id=sA.id, skill=SkillCode(sk), score=base + 8 * n, source=AssessmentSource.SYNTHETIC_DEMO,
+                             assessor_user_id=ravi.user_id, lesson_id=l.id, notes=f"Lesson {n + 1} (synthetic demo)")
+    upcoming_a = [dt(TODAY + timedelta(days=1), 12), dt(TODAY + timedelta(days=2), 8), dt(TODAY + timedelta(days=3), 8)]
+    now_l = datetime.now(TZ)
+    base = (now_l + timedelta(minutes=20)).replace(second=0, microsecond=0)
+    nxt = base + timedelta(minutes=(30 - base.minute % 30) % 30)
+    if nxt.date() == TODAY and nxt.hour >= 6 and nxt + timedelta(minutes=45) <= dt(TODAY, 14):
+        upcoming_a.insert(0, nxt)  # a lesson about to start, so live tracking has something to show
+    for st in upcoming_a:
+        db.add(Lesson(enrollment_id=eA.id, student_id=sA.id, instructor_id=ravi.id, vehicle_id=carA.id, start_at=st,
+                      end_at=st + timedelta(minutes=45), status=LessonStatus.SCHEDULED, allocation_source=AllocationSource.MANUAL,
+                      created_by=staff.id, pickup_lat=sA.pickup_lat, pickup_lng=sA.pickup_lng))
+        db.flush()
+    stB = dt(TODAY + timedelta(days=2), 10)
+    db.add(Lesson(enrollment_id=eB.id, student_id=sB.id, instructor_id=instructors[1].id, vehicle_id=cars[1].id, start_at=stB,
+                  end_at=stB + timedelta(minutes=45), status=LessonStatus.SCHEDULED, allocation_source=AllocationSource.MANUAL, created_by=staff.id))
+    db.flush()
+
+    # a pending sick-leave request (reported by phone) and a pending instructor leave request
+    l_sick = db.scalars(select(Lesson).where(Lesson.status == LessonStatus.SCHEDULED, Lesson.start_at > now_utc() + timedelta(hours=6),
+                                             Lesson.student_id != sA.id).order_by(Lesson.start_at)).first()
+    if l_sick:
+        db.add(SickLeaveRequest(student_id=l_sick.student_id, lesson_id=l_sick.id, method=SickLeaveMethod.OFFICE, reported_by=staff.id,
+                                reason="Fever (demo)", details="Called the office in the morning (demo)"))
+    db.add(InstructorLeaveRequest(instructor_id=instructors[1].id, start_date=TODAY + timedelta(days=2), end_date=TODAY + timedelta(days=2),
+                                  reason="Family function (demo)", requested_by=instructors[1].user_id))
+    # waiting-list learners (priority 3) for the recovery queue
+    for s, e in students[5:8]:
+        db.add(SlotRecoveryEntry(student_id=s.id, enrollment_id=e.id, source=QueueSource.WAITLIST, priority=3, status=QueueStatus.WAITING,
+                                 note="Wants an earlier slot (demo)", created_by=staff.id))
+    # an inspection that flagged low fuel on FG-C05 (attention, not blocking)
+    items = {k: {"status": "OK", "note": None} for k in ("TYRES", "BRAKES", "LIGHTS", "ENGINE_INDICATORS", "MIRRORS", "FUEL", "CLUTCH", "DOCUMENTS")}
+    items["FUEL"] = {"status": "ATTENTION", "note": "Fuel below a quarter (demo)"}
+    db.add(VehicleInspection(vehicle_id=vehicles[4].id, inspector_user_id=ravi.user_id, items=items, result=InspectionResult.ATTENTION,
+                             fuel_level_pct=18, odometer_km=vehicles[4].odometer_km, remarks="Refuel before the afternoon (demo)", cleared=True))
+    # running costs (fuel goes to expenses from now on; older fuel records stay in the maintenance register)
+    for back, (cat, amt, desc) in enumerate([(ExpenseCategory.RENT, "45000", "Office and yard rent (demo)"),
+                                             (ExpenseCategory.UTILITIES, "6200", "Electricity and internet (demo)"),
+                                             (ExpenseCategory.MARKETING, "8000", "Local newspaper advert (demo)")]):
+        db.add(Expense(category=cat, amount=Decimal(amt), spent_on=TODAY.replace(day=1) - timedelta(days=30 * back), description=desc,
+                       recorded_by=admin.id))
+    for k in range(5):
+        v = vehicles[k]
+        db.add(Expense(category=ExpenseCategory.FUEL, amount=Decimal(R.randint(900, 2400)), spent_on=TODAY - timedelta(days=R.randint(1, 20)),
+                       description="Fuel refill (demo)", vehicle_id=v.id, litres=Decimal(R.randint(9, 24)), recorded_by=staff.id))
+
     # ---- RTO test results ----
     reasons_pool = [SkillCode.HILL_START, SkillCode.CLUTCH_CONTROL, SkillCode.REVERSE_PARKING, SkillCode.TRAFFIC_AWARENESS,
                     SkillCode.JUNCTION_HANDLING, SkillCode.ROAD_SIGNS, SkillCode.PARALLEL_PARKING]
@@ -354,6 +430,17 @@ def main() -> None:
         en.created_at = now_utc() - timedelta(days=R.randint(0, 150))
         db.add(en)
 
+    # ---- a driving test booked for a licence learner who is eligible ----
+    for s, e in students:
+        if db.get(Course, e.course_id).includes_licence and e.learner_licence_issued_on and \
+                e.learner_licence_issued_on <= TODAY - timedelta(days=S.ll_min_days_before_dl_test) and \
+                not db.scalar(select(TestResult.id).where(TestResult.student_id == s.id)):
+            db.add(TestBooking(student_id=s.id, enrollment_id=e.id, test_type=TestType.DRIVING, scheduled_on=TODAY + timedelta(days=9),
+                               slot_time="10:30", rto_office="RTO Chennai (West) (demo)", status=TestBookingStatus.BOOKED, created_by=staff.id))
+            break
+    for s, e in students:
+        licence_svc.sync_from_enrollment(db, e, staff.id)
+
     # ---- a traffic fine traced to a past lesson ----
     past = db.scalars(select(Lesson).where(Lesson.status == LessonStatus.COMPLETED).limit(5)).all()
     if past:
@@ -372,7 +459,8 @@ def main() -> None:
     db.commit()
     print(f"Seeded demo data: {len(students)} students, {len(instructors)} instructors, {len(vehicles)} vehicles, "
           f"{len(segments)} route segments, {lesson_count} past lessons.")
-    print(f"Logins (password {DEMO_PASSWORD}): admin@firstgear.demo, office@firstgear.demo, instructor1@firstgear.demo, student1@firstgear.demo")
+    print(f"Logins (password {DEMO_PASSWORD}): admin@firstgear.demo, office@firstgear.demo, instructor1@firstgear.demo, "
+          "instructor2@firstgear.demo, student1@firstgear.demo, student2@firstgear.demo")
 
 
 if __name__ == "__main__":

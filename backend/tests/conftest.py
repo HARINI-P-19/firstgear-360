@@ -30,6 +30,8 @@ def db():
         c.execute(text("CREATE EXTENSION IF NOT EXISTS btree_gist"))
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
+    from app.core import rules
+    rules.invalidate()
     s = SessionLocal()
     yield s
     s.close()

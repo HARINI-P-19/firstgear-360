@@ -25,6 +25,8 @@ class User(TimestampMixin, Base):
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
     role_id: Mapped[int] = mapped_column(ForeignKey("roles.id"), nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    # bumped on logout-everywhere / password change / deactivation: older tokens stop working
+    token_version: Mapped[int] = mapped_column(Integer, default=0, server_default="0", nullable=False)
     role: Mapped[Role] = relationship(lazy="joined")
 
     @property
@@ -44,6 +46,11 @@ class Course(TimestampMixin, Base):
     per_lesson_price: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
     includes_licence: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    description: Mapped[str | None] = mapped_column(String(500))
+    duration_weeks: Mapped[int | None] = mapped_column(Integer)
+    simulator_sessions: Mapped[int] = mapped_column(Integer, default=0, server_default="0", nullable=False)
+    pickup_option: Mapped[str] = mapped_column(String(12), default="OPTIONAL", server_default="OPTIONAL", nullable=False)  # NONE | OPTIONAL | INCLUDED
+    discount_percent: Mapped[Decimal] = mapped_column(Numeric(5, 2), default=0, server_default="0", nullable=False)
 
 
 class Instructor(TimestampMixin, Base):
@@ -53,6 +60,7 @@ class Instructor(TimestampMixin, Base):
     full_name: Mapped[str] = mapped_column(String(120), nullable=False)
     phone: Mapped[str] = mapped_column(String(15), nullable=False)
     licence_no: Mapped[str | None] = mapped_column(String(32), unique=True)
+    experience_years: Mapped[int | None] = mapped_column(Integer)
     can_teach_car: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     can_teach_scooter: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     accessibility_certified: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)

@@ -5,11 +5,12 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.config import get_settings
+from app.core import rules
 from app.core.database import get_db
 from app.core.deps import ANY, OFFICE, ensure_student_access, get_or_404, require_roles
-from app.models import Enrollment, Invoice, Payment, User
-from app.models.enums import PaymentMethod, PaymentPurpose
+from sqlalchemy import func
+from app.models import Enrollment, Invoice, Payment, Refund, User
+from app.models.enums import BALANCE_PURPOSES, PaymentMethod, PaymentPurpose
 from app.services import billing, booking
 from app.services.audit import audit, notify
 
@@ -24,9 +25,14 @@ class PaymentIn(BaseModel):
     reference: str | None = Field(default=None, pattern=r"^[A-Za-z0-9/_-]{3,64}$")
 
 
-def pay_out(p: Payment) -> dict:
-    return {"id": p.id, "enrollment_id": p.enrollment_id, "amount": p.amount, "method": p.method.value, "purpose": p.purpose.value,
-            "reference": p.reference, "paid_at": p.paid_at, "invoice_id": p.invoice_id}
+def pay_out(p: Payment, db: Session | None = None) -> dict:
+    out = {"id": p.id, "enrollment_id": p.enrollment_id, "amount": p.amount, "method": p.method.value, "purpose": p.purpose.value,
+           "reference": p.reference, "paid_at": p.paid_at, "invoice_id": p.invoice_id}
+    if db is not None:
+        e = db.get(Enrollment, p.enrollment_id)
+        out["student_name"], out["student_id"], out["course"] = e.student.full_name, e.student_id, e.course.name
+        out["refunded"] = db.scalar(select(func.coalesce(func.sum(Refund.amount), 0)).where(Refund.payment_id == p.id))
+    return out
 
 
 @router.post("/payments", status_code=201)
@@ -36,7 +42,8 @@ def record_payment(body: PaymentIn, db: Session = Depends(get_db), user: User = 
     if body.method != PaymentMethod.CASH and not body.reference:
         raise HTTPException(422, "Transaction reference required for UPI/card/bank payments")
     balance = booking.amount_billed(e) - booking.amount_paid(db, e.id)
-    if body.amount > balance:
+    counts = body.purpose in BALANCE_PURPOSES  # test fees and licence assistance are separate charges
+    if counts and body.amount > balance:
         raise HTTPException(422, f"Amount exceeds balance due (₹{balance})")
     p = Payment(**body.model_dump(), received_by=user.id)
     db.add(p)
@@ -44,9 +51,10 @@ def record_payment(body: PaymentIn, db: Session = Depends(get_db), user: User = 
     audit(db, user.id, "payment.recorded", "payment", p.id, amount=str(body.amount), method=body.method.value)
     if e.student.user_id:
         notify(db, user_id=e.student.user_id, kind="PAYMENT_RECEIVED", title="Payment received",
-               body=f"₹{body.amount} received. Balance ₹{balance - body.amount}.", entity_type="payment", entity_id=p.id)
+               body=f"₹{body.amount} received ({body.purpose.value.replace('_', ' ').lower()})."
+                    + (f" Course balance ₹{balance - body.amount}." if counts else ""), entity_type="payment", entity_id=p.id)
     db.commit()
-    return {**pay_out(p), "balance_due": balance - body.amount}
+    return {**pay_out(p, db), "balance_due": balance - body.amount if counts else balance}
 
 
 @router.get("/payments")
@@ -58,13 +66,12 @@ def list_payments(enrollment_id: int | None = None, db: Session = Depends(get_db
         q = q.where(Payment.enrollment_id == enrollment_id)
     elif user.role_name.value not in ("ADMIN", "STAFF"):
         raise HTTPException(422, "enrollment_id required")
-    return [pay_out(p) for p in db.scalars(q.limit(500))]
+    return [pay_out(p, db) for p in db.scalars(q.limit(500))]
 
 
 def inv_out(i: Invoice, e: Enrollment) -> dict:
-    s = get_settings()
     return {"id": i.id, "invoice_no": i.invoice_no, "issued_at": i.issued_at, "enrollment_id": i.enrollment_id,
-            "seller": {"name": "FirstGear Driving School", "gstin": s.business_gstin},
+            "seller": {"name": rules.get("business_name"), "gstin": rules.get("business_gstin")},
             "buyer": {"name": e.student.full_name, "phone": e.student.phone, "address": e.student.address},
             "line_items": i.line_items, "taxable_value": i.taxable_value, "gst_rate_percent": i.gst_rate_percent,
             "cgst": i.cgst, "sgst": i.sgst, "total": i.total, "prices_include_gst": True}

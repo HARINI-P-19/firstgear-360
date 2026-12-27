@@ -1,9 +1,10 @@
 """Live fleet. One ingestion interface for both real GPS devices and CARLA/demo simulation.
 Every location row carries its `source` so simulated positions are never shown as real ones."""
+import hmac
 import math
 from datetime import datetime, timedelta
 
-from fastapi import APIRouter, Depends, Header, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials
 from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import func, select
@@ -11,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.database import get_db
-from app.core.deps import ADMIN, TEACHING, bearer, get_current_user, get_or_404, require_roles
+from app.core.deps import ADMIN, OFFICE, TEACHING, bearer, get_current_user, get_or_404, require_roles
 from app.core.time import now_utc
 from app.models import Lesson, RouteSegment, User, Vehicle, VehicleLocation
 from app.models.enums import FleetStatus, LessonStatus, LocationSource, RoleName
@@ -37,13 +38,13 @@ class LocationIn(BaseModel):
         return self
 
 
-def ingest_auth(x_device_key: str | None = Header(default=None), creds: HTTPAuthorizationCredentials | None = Depends(bearer),
-                db: Session = Depends(get_db)) -> str:
+def ingest_auth(request: Request, x_device_key: str | None = Header(default=None),
+                creds: HTTPAuthorizationCredentials | None = Depends(bearer), db: Session = Depends(get_db)) -> str:
     if x_device_key is not None:
-        if x_device_key != get_settings().fleet_ingest_key:
+        if not hmac.compare_digest(x_device_key.encode(), get_settings().fleet_ingest_key.encode()):
             raise HTTPException(401, "Invalid device key")
         return "device"
-    user = get_current_user(creds, db)
+    user = get_current_user(request, creds, db)
     if user.role_name not in (RoleName.ADMIN, RoleName.STAFF, RoleName.INSTRUCTOR):
         raise HTTPException(403, "Not allowed to post locations")
     return f"user:{user.id}"
@@ -84,8 +85,12 @@ def post_batch(body: BatchIn, db: Session = Depends(get_db), _: str = Depends(in
 
 
 @router.get("/status")
-def fleet_status(db: Session = Depends(get_db), _: User = Depends(require_roles(*TEACHING))):
+def fleet_status(db: Session = Depends(get_db), _: User = Depends(require_roles(*OFFICE))):
+    """Whole-fleet live map: management only. Learners use /client/tracking (their active lesson only)."""
+    from app.core import rules
+    from app.schemas.common import display_status
     s = get_settings()
+    stale_after = rules.get("location_stale_seconds")
     now = now_utc()
     latest_sq = (select(VehicleLocation.vehicle_id, func.max(VehicleLocation.recorded_at).label("t"))
                  .group_by(VehicleLocation.vehicle_id).subquery())
@@ -107,17 +112,18 @@ def fleet_status(db: Session = Depends(get_db), _: User = Depends(require_roles(
             "health_score": v.health_score,
             "location": {"lat": loc.lat, "lng": loc.lng, "speed_kmh": loc.speed_kmh, "heading_deg": loc.heading_deg,
                          "source": loc.source.value, "recorded_at": loc.recorded_at, "age_seconds": int(age),
-                         "stale": age > s.location_stale_seconds} if loc else None,
+                         "stale": age > stale_after} if loc else None,
+            "display_status": display_status(v, on_lesson=bool(lesson and lesson.start_at <= now), assigned=bool(lesson)),
             "location_missing": loc is None,
             "lesson": {"id": lesson.id, "student_name": lesson.student.full_name, "instructor_name": lesson.instructor.full_name,
                        "start_at": lesson.start_at, "end_at": lesson.end_at} if lesson else None,
         })
-    return {"depot": {"lat": s.school_lat, "lng": s.school_lng}, "stale_after_seconds": s.location_stale_seconds,
+    return {"depot": {"lat": s.school_lat, "lng": s.school_lng}, "stale_after_seconds": stale_after,
             "generated_at": now, "vehicles": out}
 
 
 @router.get("/{vehicle_id}/history")
-def history(vehicle_id: int, minutes: int = 120, db: Session = Depends(get_db), _: User = Depends(require_roles(*TEACHING))):
+def history(vehicle_id: int, minutes: int = 120, db: Session = Depends(get_db), _: User = Depends(require_roles(*OFFICE))):
     get_or_404(db, Vehicle, vehicle_id)
     since = now_utc() - timedelta(minutes=max(1, min(minutes, 24 * 60)))
     rows = db.scalars(select(VehicleLocation).where(VehicleLocation.vehicle_id == vehicle_id, VehicleLocation.recorded_at >= since)

@@ -17,10 +17,11 @@ def verify_password(password: str, password_hash: str) -> bool:
         return False
 
 
-def create_access_token(user_id: int, role: str) -> str:
+def create_access_token(user_id: int, role: str, token_version: int = 0) -> str:
     s = get_settings()
     now = datetime.now(timezone.utc)
-    payload = {"sub": str(user_id), "role": role, "iat": now, "exp": now + timedelta(minutes=s.jwt_expiry_minutes)}
+    payload = {"sub": str(user_id), "role": role, "tv": token_version, "iat": now,
+               "exp": now + timedelta(minutes=s.jwt_expiry_minutes)}
     return jwt.encode(payload, s.jwt_secret, algorithm="HS256")
 
 

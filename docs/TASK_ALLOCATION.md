@@ -20,11 +20,12 @@ psql -U postgres -c "CREATE DATABASE firstgear_test OWNER firstgear;"
 cd backend
 python -m venv .venv && .venv\Scripts\activate          # Linux/mac: source .venv/bin/activate
 pip install -r requirements-dev.txt
-copy .env.example .env                                   # set OLLAMA_URL=http://192.168.1.10:11434, CORS_ORIGINS, JWT_SECRET
+copy .env.example .env                                   # set OLLAMA_URL=http://192.168.1.10:11434, JWT_SECRET,
+                                                         # TRUSTED_PROXIES=127.0.0.1/32,192.168.1.20/32 (Machine 2)
 alembic upgrade head
 python -m scripts.seed
 uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
-pytest -q                                                # 35 tests, uses firstgear_test only
+pytest -q                                                # 59 tests, uses firstgear_test only
 ```
 Allow inbound TCP 8000 from the LAN in the firewall. API docs: `http://192.168.1.30:8000/docs`.
 Demo reset (before every judging round): `python -m scripts.reset_demo --yes`.
@@ -33,9 +34,9 @@ Demo reset (before every judging round): `python -m scripts.reset_demo --yes`.
 ```bash
 cd frontend
 npm install
-copy .env.example .env.local        # NEXT_PUBLIC_API_URL=http://192.168.1.30:8000/api/v1
+copy .env.example .env.local        # API_PROXY_TARGET=http://192.168.1.30:8000  (browsers never call :8000 directly)
 npm run dev                         # http://localhost:3000 (also reachable on the LAN)
-npm run typecheck && npm test && npm run build
+npm run lint && npm run typecheck && npm test && npm run build
 ```
 
 ## Machine 1: AI + simulation

@@ -64,6 +64,7 @@ class AllocationSource(str, enum.Enum):
     MANUAL = "MANUAL"
     OPTIMIZER = "OPTIMIZER"
     REALLOCATION = "REALLOCATION"
+    RECOVERY = "RECOVERY"            # replacement slot taken from the recovery queue
 
 
 class LocationSource(str, enum.Enum):
@@ -120,6 +121,10 @@ class AccessibilityNeed(str, enum.Enum):
     HEARING_IMPAIRMENT = "HEARING_IMPAIRMENT"
     VISUAL_ACCESSIBILITY = "VISUAL_ACCESSIBILITY"
     POSTURE_SUPPORT = "POSTURE_SUPPORT"
+    PEDAL_REACH = "PEDAL_REACH"
+    SEAT_ADJUSTMENT = "SEAT_ADJUSTMENT"
+    STEERING_REACH = "STEERING_REACH"
+    OTHER = "OTHER"
 
 
 class AdaptationType(str, enum.Enum):
@@ -131,6 +136,7 @@ class AdaptationType(str, enum.Enum):
     AUTOMATIC_TRANSMISSION = "AUTOMATIC_TRANSMISSION"
     PANORAMIC_MIRRORS = "PANORAMIC_MIRRORS"
     VISUAL_INSTRUCTION_DISPLAY = "VISUAL_INSTRUCTION_DISPLAY"
+    TELESCOPIC_STEERING = "TELESCOPIC_STEERING"
 
 
 class VerificationStatus(str, enum.Enum):
@@ -158,6 +164,7 @@ class PaymentPurpose(str, enum.Enum):
     COURSE_FEE = "COURSE_FEE"
     EXTRA_LESSON = "EXTRA_LESSON"
     TEST_FEE = "TEST_FEE"
+    LICENCE_ASSISTANCE = "LICENCE_ASSISTANCE"
     OTHER = "OTHER"
 
 
@@ -178,3 +185,99 @@ class ReallocationStatus(str, enum.Enum):
     PROPOSED = "PROPOSED"
     APPLIED = "APPLIED"
     DISCARDED = "DISCARDED"
+
+
+# Purposes that pay off the course balance (others are separate fees: test fees, licence assistance).
+BALANCE_PURPOSES = (PaymentPurpose.COURSE_FEE, PaymentPurpose.EXTRA_LESSON)
+
+
+class DisplayStatus(str, enum.Enum):
+    """Single fleet status shown to people, derived from fleet_status + health_status + live lessons."""
+    AVAILABLE = "AVAILABLE"
+    ASSIGNED = "ASSIGNED"
+    ON_LESSON = "ON_LESSON"
+    RETURNING = "RETURNING"
+    MAINTENANCE_DUE = "MAINTENANCE_DUE"
+    INSPECTION_REQUIRED = "INSPECTION_REQUIRED"
+    UNSAFE = "UNSAFE"
+    UNDER_REPAIR = "UNDER_REPAIR"
+    OFFLINE = "OFFLINE"
+
+
+class CancelCategory(str, enum.Enum):
+    STUDENT = "STUDENT"
+    SICK_LEAVE = "SICK_LEAVE"
+    SCHOOL = "SCHOOL"            # school-side reason: the learner is owed a replacement
+
+
+class LeaveStatus(str, enum.Enum):
+    PENDING = "PENDING"
+    APPROVED = "APPROVED"
+    REJECTED = "REJECTED"
+    CANCELLED = "CANCELLED"
+
+
+class SickLeaveMethod(str, enum.Enum):
+    PORTAL = "PORTAL"                # method A: learner submits in the portal
+    VIA_INSTRUCTOR = "VIA_INSTRUCTOR"  # method B: instructor reports on the learner's behalf
+    OFFICE = "OFFICE"                # recorded by office staff (phone call / walk-in)
+
+
+class QueueSource(str, enum.Enum):
+    SICK_LEAVE = "SICK_LEAVE"        # priority 1
+    SCHOOL_MISSED = "SCHOOL_MISSED"  # priority 2
+    WAITLIST = "WAITLIST"            # priority 3
+
+
+QUEUE_PRIORITY = {QueueSource.SICK_LEAVE: 1, QueueSource.SCHOOL_MISSED: 2, QueueSource.WAITLIST: 3}
+
+
+class QueueStatus(str, enum.Enum):
+    WAITING = "WAITING"
+    OFFERED = "OFFERED"
+    BOOKED = "BOOKED"
+    CANCELLED = "CANCELLED"
+
+
+class OfferStatus(str, enum.Enum):
+    OPEN = "OPEN"
+    ACCEPTED = "ACCEPTED"
+    DECLINED = "DECLINED"
+    EXPIRED = "EXPIRED"
+    WITHDRAWN = "WITHDRAWN"
+
+
+class InspectionResult(str, enum.Enum):
+    PASS = "PASS"
+    ATTENTION = "ATTENTION"
+    FAIL = "FAIL"
+
+
+INSPECTION_ITEMS = ("TYRES", "BRAKES", "LIGHTS", "ENGINE_INDICATORS", "MIRRORS", "FUEL", "CLUTCH", "DOCUMENTS")
+
+
+class ExpenseCategory(str, enum.Enum):
+    FUEL = "FUEL"
+    INSURANCE = "INSURANCE"
+    RENT = "RENT"
+    UTILITIES = "UTILITIES"
+    MARKETING = "MARKETING"
+    EQUIPMENT = "EQUIPMENT"
+    OTHER = "OTHER"
+
+
+class LicenceType(str, enum.Enum):
+    LEARNER = "LEARNER"
+    DRIVING = "DRIVING"
+
+
+class TestBookingStatus(str, enum.Enum):
+    BOOKED = "BOOKED"
+    ATTENDED = "ATTENDED"
+    CANCELLED = "CANCELLED"
+
+
+class AdaptationCheck(str, enum.Enum):
+    OK = "OK"
+    NEEDS_SERVICE = "NEEDS_SERVICE"
+    FAILED = "FAILED"

@@ -1,9 +1,9 @@
 {
  "openapi": "3.1.0",
  "info": {
-  "title": "FirstGear 360 API",
+  "title": "FIRSTGEAR 360 API",
   "description": "Intelligent Driving School Management & Adaptive Driving Intelligence Platform. Login via POST /api/v1/auth/login, then click Authorize and paste the token.",
-  "version": "1.0.0"
+  "version": "2.0.0"
  },
  "paths": {
   "/api/v1/auth/login": {
@@ -47,6 +47,47 @@
     }
    }
   },
+  "/api/v1/auth/logout": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Logout",
+    "operationId": "logout_api_v1_auth_logout_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "everywhere",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Everywhere"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/auth/me": {
    "get": {
     "tags": [
@@ -62,6 +103,379 @@
         "schema": {
          "$ref": "#/components/schemas/MeOut"
         }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/auth/change-password": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Change Password",
+    "operationId": "change_password_api_v1_auth_change_password_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PasswordIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/client/overview": {
+   "get": {
+    "tags": [
+     "client portal"
+    ],
+    "summary": "Overview",
+    "operationId": "overview_api_v1_client_overview_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/client/progress": {
+   "get": {
+    "tags": [
+     "client portal"
+    ],
+    "summary": "Progress",
+    "description": "Instructor assessments per skill: previous, current, improvement, feedback and date. Internal scores only:\nofficial RTO results are shown separately under Documents & Licence.",
+    "operationId": "progress_api_v1_client_progress_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/client/tracking": {
+   "get": {
+    "tags": [
+     "client portal"
+    ],
+    "summary": "Tracking",
+    "description": "Live position of the vehicle for the learner's lesson, only from 30 minutes before it starts until it ends.\nPositions recorded outside that window are never returned.",
+    "operationId": "tracking_api_v1_client_tracking_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/client/licence": {
+   "get": {
+    "tags": [
+     "client portal"
+    ],
+    "summary": "Licence",
+    "operationId": "licence_api_v1_client_licence_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/client/courses": {
+   "get": {
+    "tags": [
+     "client portal"
+    ],
+    "summary": "Courses",
+    "operationId": "courses_api_v1_client_courses_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/client/course-requests": {
+   "post": {
+    "tags": [
+     "client portal"
+    ],
+    "summary": "Request Course",
+    "description": "Learners ask to enrol; the office confirms the enrolment and takes payment.",
+    "operationId": "request_course_api_v1_client_course_requests_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CourseRequestIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/instructor/overview": {
+   "get": {
+    "tags": [
+     "instructor portal"
+    ],
+    "summary": "Overview",
+    "operationId": "overview_api_v1_instructor_overview_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/instructor/students": {
+   "get": {
+    "tags": [
+     "instructor portal"
+    ],
+    "summary": "Students",
+    "operationId": "students_api_v1_instructor_students_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/instructor/students/{student_id}": {
+   "get": {
+    "tags": [
+     "instructor portal"
+    ],
+    "summary": "Student Detail",
+    "operationId": "student_detail_api_v1_instructor_students__student_id__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Student Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/instructor/vehicles": {
+   "get": {
+    "tags": [
+     "instructor portal"
+    ],
+    "summary": "My Vehicles",
+    "description": "Vehicles assigned to me plus any vehicle in my lessons over the next 7 days, with today's usage and condition.",
+    "operationId": "my_vehicles_api_v1_instructor_vehicles_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/instructor/pending": {
+   "get": {
+    "tags": [
+     "instructor portal"
+    ],
+    "summary": "Pending",
+    "description": "Lessons waiting for me to close (attendance) or to score (assessment).",
+    "operationId": "pending_api_v1_instructor_pending_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/instructor/performance": {
+   "get": {
+    "tags": [
+     "instructor portal"
+    ],
+    "summary": "Performance",
+    "operationId": "performance_api_v1_instructor_performance_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
        }
       }
      }
@@ -1001,19 +1415,14 @@
      "instructors"
     ],
     "summary": "List Instructors",
+    "description": "Management: every field. Instructors: colleagues' public card. Learners: only instructors they deal with,\nlicence number masked, no pay.",
     "operationId": "list_instructors_api_v1_instructors_get",
     "responses": {
      "200": {
       "description": "Successful Response",
       "content": {
        "application/json": {
-        "schema": {
-         "items": {
-          "$ref": "#/components/schemas/InstructorOut"
-         },
-         "type": "array",
-         "title": "Response List Instructors Api V1 Instructors Get"
-        }
+        "schema": {}
        }
       }
      }
@@ -1067,6 +1476,52 @@
       "HTTPBearer": []
      }
     ]
+   }
+  },
+  "/api/v1/instructors/{instructor_id}/overview": {
+   "get": {
+    "tags": [
+     "instructors"
+    ],
+    "summary": "Instructor Detail",
+    "description": "Management view of one instructor: workload, performance, leave history, students and vehicles.",
+    "operationId": "instructor_detail_api_v1_instructors__instructor_id__overview_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "instructor_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Instructor Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
    }
   },
   "/api/v1/instructors/{instructor_id}": {
@@ -1240,12 +1695,224 @@
     }
    }
   },
+  "/api/v1/licences/records": {
+   "get": {
+    "tags": [
+     "documents & licences"
+    ],
+    "summary": "Licence Records",
+    "operationId": "licence_records_api_v1_licences_records_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Student Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/documents/missing": {
+   "get": {
+    "tags": [
+     "documents & licences"
+    ],
+    "summary": "Missing",
+    "description": "Active licence-course learners lacking any of the required document types (Settings).",
+    "operationId": "missing_api_v1_documents_missing_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/tests/bookings": {
+   "post": {
+    "tags": [
+     "documents & licences"
+    ],
+    "summary": "Book Test",
+    "description": "Records a test slot booked with the RTO. Nothing is submitted to any government system from here.",
+    "operationId": "book_test_api_v1_tests_bookings_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BookingIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "documents & licences"
+    ],
+    "summary": "List Bookings",
+    "operationId": "list_bookings_api_v1_tests_bookings_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "upcoming_only",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Upcoming Only"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/tests/bookings/{booking_id}/cancel": {
+   "post": {
+    "tags": [
+     "documents & licences"
+    ],
+    "summary": "Cancel Booking",
+    "operationId": "cancel_booking_api_v1_tests_bookings__booking_id__cancel_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "booking_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Booking Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/vehicles": {
    "get": {
     "tags": [
      "vehicles"
     ],
     "summary": "List Vehicles",
+    "description": "Learners see only vehicles allocated to their own lessons.",
     "operationId": "list_vehicles_api_v1_vehicles_get",
     "responses": {
      "200": {
@@ -1434,7 +2101,33 @@
      "vehicles"
     ],
     "summary": "Fleet Health",
+    "description": "Read-only: scores are computed live and nothing is written. POST /vehicles/health/refresh stores changes.",
     "operationId": "fleet_health_api_v1_vehicles_health_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/vehicles/health/refresh": {
+   "post": {
+    "tags": [
+     "vehicles"
+    ],
+    "summary": "Refresh Health",
+    "description": "Store today's health status for every vehicle (dates move on even when nothing is edited).",
+    "operationId": "refresh_health_api_v1_vehicles_health_refresh_post",
     "responses": {
      "200": {
       "description": "Successful Response",
@@ -1847,6 +2540,463 @@
     ]
    }
   },
+  "/api/v1/vehicles/{vehicle_id}/inspections": {
+   "post": {
+    "tags": [
+     "maintenance & inspections"
+    ],
+    "summary": "Submit Inspection",
+    "description": "Any FAIL makes the vehicle UNSAFE: it is blocked from allocation, management is alerted and a substitution\nproposal is prepared for its upcoming lessons. ATTENTION items alert management without blocking.",
+    "operationId": "submit_inspection_api_v1_vehicles__vehicle_id__inspections_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "vehicle_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Vehicle Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/InspectionIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "maintenance & inspections"
+    ],
+    "summary": "Vehicle Inspections",
+    "operationId": "vehicle_inspections_api_v1_vehicles__vehicle_id__inspections_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "vehicle_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Vehicle Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/inspections": {
+   "get": {
+    "tags": [
+     "maintenance & inspections"
+    ],
+    "summary": "List Inspections",
+    "operationId": "list_inspections_api_v1_inspections_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "pending_only",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Pending Only"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 500,
+       "minimum": 1,
+       "default": 100,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/inspections/{inspection_id}/clear": {
+   "post": {
+    "tags": [
+     "maintenance & inspections"
+    ],
+    "summary": "Clear Inspection",
+    "description": "Authorised clearance after repair: the vehicle can be allocated again.",
+    "operationId": "clear_inspection_api_v1_inspections__inspection_id__clear_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "inspection_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Inspection Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ClearIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/inspections/{inspection_id}/photos": {
+   "post": {
+    "tags": [
+     "maintenance & inspections"
+    ],
+    "summary": "Upload Photos",
+    "operationId": "upload_photos_api_v1_inspections__inspection_id__photos_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "inspection_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Inspection Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_upload_photos_api_v1_inspections__inspection_id__photos_post"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/inspections/{inspection_id}/photos/{photo_id}": {
+   "get": {
+    "tags": [
+     "maintenance & inspections"
+    ],
+    "summary": "Get Photo",
+    "operationId": "get_photo_api_v1_inspections__inspection_id__photos__photo_id__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "inspection_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Inspection Id"
+      }
+     },
+     {
+      "name": "photo_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Photo Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/maintenance": {
+   "get": {
+    "tags": [
+     "maintenance & inspections"
+    ],
+    "summary": "Maintenance Register",
+    "operationId": "maintenance_register_api_v1_maintenance_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "kind",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/MaintenanceKind"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Kind"
+      }
+     },
+     {
+      "name": "open_only",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Open Only"
+      }
+     },
+     {
+      "name": "vehicle_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Vehicle Id"
+      }
+     },
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 3650,
+       "minimum": 1,
+       "default": 180,
+       "title": "Days"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/vehicles/fines/{fine_id}/paid": {
+   "post": {
+    "tags": [
+     "maintenance & inspections"
+    ],
+    "summary": "Mark Fine Paid",
+    "operationId": "mark_fine_paid_api_v1_vehicles_fines__fine_id__paid_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "fine_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Fine Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/fleet/location": {
    "post": {
     "tags": [
@@ -1977,6 +3127,7 @@
      "fleet"
     ],
     "summary": "Fleet Status",
+    "description": "Whole-fleet live map: management only. Learners use /client/tracking (their active lesson only).",
     "operationId": "fleet_status_api_v1_fleet_status_get",
     "responses": {
      "200": {
@@ -2471,6 +3622,108 @@
     }
    }
   },
+  "/api/v1/lessons/{lesson_id}": {
+   "get": {
+    "tags": [
+     "lessons"
+    ],
+    "summary": "Lesson Detail",
+    "description": "One lesson with attendance, instructor feedback and the skill scores recorded in it.",
+    "operationId": "lesson_detail_api_v1_lessons__lesson_id__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "lesson_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Lesson Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/lessons/{lesson_id}/feedback": {
+   "put": {
+    "tags": [
+     "lessons"
+    ],
+    "summary": "Save Feedback",
+    "description": "Structured lesson feedback for a completed lesson (the lesson's instructor, or management).",
+    "operationId": "save_feedback_api_v1_lessons__lesson_id__feedback_put",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "lesson_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Lesson Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FeedbackIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/scheduling/optimize": {
    "post": {
     "tags": [
@@ -2791,6 +4044,897 @@
     }
    }
   },
+  "/api/v1/leave/sick": {
+   "post": {
+    "tags": [
+     "leave & recovery"
+    ],
+    "summary": "Report Sick",
+    "description": "Method A: the learner in the portal. Method B: the learner's instructor on their behalf. Office: phone / walk-in.",
+    "operationId": "report_sick_api_v1_leave_sick_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SickIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "leave & recovery"
+    ],
+    "summary": "List Sick",
+    "operationId": "list_sick_api_v1_leave_sick_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/LeaveStatus"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 500,
+       "minimum": 1,
+       "default": 200,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/leave/sick/{request_id}/decide": {
+   "post": {
+    "tags": [
+     "leave & recovery"
+    ],
+    "summary": "Decide Sick",
+    "operationId": "decide_sick_api_v1_leave_sick__request_id__decide_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "request_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Request Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/app__api__v1__leave__DecideIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/leave/sick/{request_id}/withdraw": {
+   "post": {
+    "tags": [
+     "leave & recovery"
+    ],
+    "summary": "Withdraw Sick",
+    "operationId": "withdraw_sick_api_v1_leave_sick__request_id__withdraw_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "request_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Request Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/leave/queue": {
+   "get": {
+    "tags": [
+     "leave & recovery"
+    ],
+    "summary": "List Queue",
+    "operationId": "list_queue_api_v1_leave_queue_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "include_closed",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Include Closed"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "leave & recovery"
+    ],
+    "summary": "Join Queue",
+    "description": "Learners join the normal waiting list (priority 3) for an earlier slot. The office can also add a\nschool-side missed lesson (priority 2). Sick-leave entries are created automatically on approval.",
+    "operationId": "join_queue_api_v1_leave_queue_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/JoinIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/leave/queue/{entry_id}/book": {
+   "post": {
+    "tags": [
+     "leave & recovery"
+    ],
+    "summary": "Book Replacement",
+    "operationId": "book_replacement_api_v1_leave_queue__entry_id__book_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "entry_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Entry Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BookIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LessonOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/leave/queue/{entry_id}/cancel": {
+   "post": {
+    "tags": [
+     "leave & recovery"
+    ],
+    "summary": "Leave Queue",
+    "operationId": "leave_queue_api_v1_leave_queue__entry_id__cancel_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "entry_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Entry Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/leave/offers": {
+   "get": {
+    "tags": [
+     "leave & recovery"
+    ],
+    "summary": "List Offers",
+    "operationId": "list_offers_api_v1_leave_offers_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "open_only",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Open Only"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/leave/offers/{offer_id}/accept": {
+   "post": {
+    "tags": [
+     "leave & recovery"
+    ],
+    "summary": "Accept",
+    "operationId": "accept_api_v1_leave_offers__offer_id__accept_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "offer_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Offer Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/leave/offers/{offer_id}/decline": {
+   "post": {
+    "tags": [
+     "leave & recovery"
+    ],
+    "summary": "Decline",
+    "operationId": "decline_api_v1_leave_offers__offer_id__decline_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "offer_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Offer Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/leave/instructor": {
+   "post": {
+    "tags": [
+     "leave & recovery"
+    ],
+    "summary": "Request Instructor Leave",
+    "operationId": "request_instructor_leave_api_v1_leave_instructor_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/InstructorLeaveIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "leave & recovery"
+    ],
+    "summary": "List Instructor Leave",
+    "operationId": "list_instructor_leave_api_v1_leave_instructor_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/LeaveStatus"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/leave/instructor/{request_id}/decide": {
+   "post": {
+    "tags": [
+     "leave & recovery"
+    ],
+    "summary": "Decide Instructor Leave",
+    "operationId": "decide_instructor_leave_api_v1_leave_instructor__request_id__decide_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "request_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Request Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/app__api__v1__leave__DecideIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/leave/instructor/{request_id}/withdraw": {
+   "post": {
+    "tags": [
+     "leave & recovery"
+    ],
+    "summary": "Withdraw Instructor Leave",
+    "operationId": "withdraw_instructor_leave_api_v1_leave_instructor__request_id__withdraw_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "request_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Request Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/leave/substitutions/mine": {
+   "get": {
+    "tags": [
+     "leave & recovery"
+    ],
+    "summary": "My Substitutions",
+    "description": "Upcoming lessons reassigned to this instructor to cover a colleague.",
+    "operationId": "my_substitutions_api_v1_leave_substitutions_mine_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/leave/summary": {
+   "get": {
+    "tags": [
+     "leave & recovery"
+    ],
+    "summary": "Summary",
+    "operationId": "summary_api_v1_leave_summary_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/substitution/proposals": {
+   "get": {
+    "tags": [
+     "leave & recovery"
+    ],
+    "summary": "Proposals",
+    "operationId": "proposals_api_v1_substitution_proposals_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/substitution/proposals/{proposal_id}/apply": {
+   "post": {
+    "tags": [
+     "leave & recovery"
+    ],
+    "summary": "Apply",
+    "operationId": "apply_api_v1_substitution_proposals__proposal_id__apply_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "proposal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Proposal Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/substitution/proposals/{proposal_id}/discard": {
+   "post": {
+    "tags": [
+     "leave & recovery"
+    ],
+    "summary": "Discard",
+    "operationId": "discard_api_v1_substitution_proposals__proposal_id__discard_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "proposal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Proposal Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/skills/assessment": {
    "post": {
     "tags": [
@@ -2802,7 +4946,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/AssessmentIn"
+        "$ref": "#/components/schemas/app__api__v1__skills__AssessmentIn"
        }
       }
      },
@@ -2942,16 +5086,22 @@
      "skills & tests"
     ],
     "summary": "Record Result",
+    "description": "Official RTO outcome: recorded by the office from the RTO's result, never by an instructor or a model.",
     "operationId": "record_result_api_v1_tests_results_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
     "requestBody": {
+     "required": true,
      "content": {
       "application/json": {
        "schema": {
         "$ref": "#/components/schemas/TestResultIn"
        }
       }
-     },
-     "required": true
+     }
     },
     "responses": {
      "201": {
@@ -2972,12 +5122,51 @@
        }
       }
      }
-    },
+    }
+   },
+   "get": {
+    "tags": [
+     "skills & tests"
+    ],
+    "summary": "List Results",
+    "description": "Official RTO results only (internal assessments live under /skills).",
+    "operationId": "list_results_api_v1_tests_results_get",
     "security": [
      {
       "HTTPBearer": []
      }
-    ]
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Student Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
    }
   },
   "/api/v1/tests/analyze": {
@@ -3055,6 +5244,7 @@
      "accessibility"
     ],
     "summary": "Upsert Profile",
+    "description": "A learner's voluntary request for support (or office entry on their behalf, with their consent).",
     "operationId": "upsert_profile_api_v1_accessibility_profile_post",
     "requestBody": {
      "content": {
@@ -3183,6 +5373,7 @@
      "accessibility"
     ],
     "summary": "Verify",
+    "description": "Management records the professional's verification; this is what allows accessibility-related allocation.",
     "operationId": "verify_api_v1_accessibility_profile__student_id__verify_post",
     "security": [
      {
@@ -3232,6 +5423,58 @@
     }
    }
   },
+  "/api/v1/accessibility/requests": {
+   "get": {
+    "tags": [
+     "accessibility"
+    ],
+    "summary": "List Requests",
+    "operationId": "list_requests_api_v1_accessibility_requests_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/VerificationStatus"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/accessibility/matches/{student_id}": {
    "get": {
     "tags": [
@@ -3253,6 +5496,252 @@
       "schema": {
        "type": "integer",
        "title": "Student Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/accessibility/my-vehicles": {
+   "get": {
+    "tags": [
+     "accessibility"
+    ],
+    "summary": "My Compatible Vehicles",
+    "description": "The learner's own view: which school vehicles carry their verified adaptations.",
+    "operationId": "my_compatible_vehicles_api_v1_accessibility_my_vehicles_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/accessibility/assessments/{student_id}": {
+   "post": {
+    "tags": [
+     "accessibility"
+    ],
+    "summary": "Add Assessment",
+    "operationId": "add_assessment_api_v1_accessibility_assessments__student_id__post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Student Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/app__api__v1__accessibility__AssessmentIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "accessibility"
+    ],
+    "summary": "List Assessments",
+    "operationId": "list_assessments_api_v1_accessibility_assessments__student_id__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Student Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/accessibility/adaptations": {
+   "get": {
+    "tags": [
+     "accessibility"
+    ],
+    "summary": "Adaptation Inventory",
+    "operationId": "adaptation_inventory_api_v1_accessibility_adaptations_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/accessibility/adaptations/{adaptation_id}/inspections": {
+   "post": {
+    "tags": [
+     "accessibility"
+    ],
+    "summary": "Inspect Adaptation",
+    "description": "Equipment check / maintenance. FAILED withdraws the adaptation's verification so it stops counting as compatible.",
+    "operationId": "inspect_adaptation_api_v1_accessibility_adaptations__adaptation_id__inspections_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "adaptation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Adaptation Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AdaptationInspectionIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "accessibility"
+    ],
+    "summary": "Adaptation History",
+    "operationId": "adaptation_history_api_v1_accessibility_adaptations__adaptation_id__inspections_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "adaptation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Adaptation Id"
       }
      }
     ],
@@ -3517,7 +6006,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/DecideIn"
+        "$ref": "#/components/schemas/app__api__v1__routes__DecideIn"
        }
       }
      }
@@ -4016,6 +6505,289 @@
     }
    }
   },
+  "/api/v1/refunds": {
+   "get": {
+    "tags": [
+     "finance"
+    ],
+    "summary": "List Refunds",
+    "operationId": "list_refunds_api_v1_refunds_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "finance"
+    ],
+    "summary": "Create Refund",
+    "operationId": "create_refund_api_v1_refunds_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RefundIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/expenses": {
+   "post": {
+    "tags": [
+     "finance"
+    ],
+    "summary": "Create Expense",
+    "operationId": "create_expense_api_v1_expenses_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ExpenseIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "finance"
+    ],
+    "summary": "List Expenses",
+    "operationId": "list_expenses_api_v1_expenses_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "category",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/ExpenseCategory"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Category"
+      }
+     },
+     {
+      "name": "vehicle_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Vehicle Id"
+      }
+     },
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 3650,
+       "minimum": 1,
+       "default": 180,
+       "title": "Days"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/finance/outstanding": {
+   "get": {
+    "tags": [
+     "finance"
+    ],
+    "summary": "Outstanding",
+    "operationId": "outstanding_api_v1_finance_outstanding_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/finance/summary": {
+   "get": {
+    "tags": [
+     "finance"
+    ],
+    "summary": "Finance Summary",
+    "description": "Income, refunds and costs for a period (default: this month to date). Amounts are GST-inclusive as collected.",
+    "operationId": "finance_summary_api_v1_finance_summary_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "date_from",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Date From"
+      }
+     },
+     {
+      "name": "date_to",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Date To"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/analytics/dashboard": {
    "get": {
     "tags": [
@@ -4040,13 +6812,62 @@
     ]
    }
   },
-  "/api/v1/notifications": {
+  "/api/v1/analytics/intelligence": {
    "get": {
     "tags": [
-     "notifications"
+     "analytics"
     ],
-    "summary": "List Notifications",
-    "operationId": "list_notifications_api_v1_notifications_get",
+    "summary": "Intelligence",
+    "description": "Driving intelligence. Sources are kept apart: official RTO results, internal instructor assessments,\nand generated recommendations (failure analysis) are labelled separately.",
+    "operationId": "intelligence_api_v1_analytics_intelligence_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/reports": {
+   "get": {
+    "tags": [
+     "reports"
+    ],
+    "summary": "List Reports",
+    "operationId": "list_reports_api_v1_reports_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/reports/{key}": {
+   "get": {
+    "tags": [
+     "reports"
+    ],
+    "summary": "Run Report",
+    "operationId": "run_report_api_v1_reports__key__get",
     "security": [
      {
       "HTTPBearer": []
@@ -4054,13 +6875,56 @@
     ],
     "parameters": [
      {
-      "name": "unread_only",
+      "name": "key",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Key"
+      }
+     },
+     {
+      "name": "date_from",
       "in": "query",
       "required": false,
       "schema": {
-       "type": "boolean",
-       "default": false,
-       "title": "Unread Only"
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Date From"
+      }
+     },
+     {
+      "name": "date_to",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Date To"
+      }
+     },
+     {
+      "name": "format",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "json",
+       "title": "Format"
       }
      }
     ],
@@ -4084,6 +6948,88 @@
       }
      }
     }
+   }
+  },
+  "/api/v1/notifications": {
+   "get": {
+    "tags": [
+     "notifications"
+    ],
+    "summary": "List Notifications",
+    "operationId": "list_notifications_api_v1_notifications_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "unread_only",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Unread Only"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 200,
+       "minimum": 1,
+       "default": 100,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/notifications/unread-count": {
+   "get": {
+    "tags": [
+     "notifications"
+    ],
+    "summary": "Unread Count",
+    "operationId": "unread_count_api_v1_notifications_unread_count_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
    }
   },
   "/api/v1/notifications/{nid}/read": {
@@ -4131,6 +7077,30 @@
     }
    }
   },
+  "/api/v1/notifications/read-all": {
+   "post": {
+    "tags": [
+     "notifications"
+    ],
+    "summary": "Mark All Read",
+    "operationId": "mark_all_read_api_v1_notifications_read_all_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
   "/api/v1/audit-logs": {
    "get": {
     "tags": [
@@ -4175,6 +7145,51 @@
        ],
        "title": "Entity Id"
       }
+     },
+     {
+      "name": "action",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 60
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Action"
+      }
+     },
+     {
+      "name": "actor_user_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Actor User Id"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 1000,
+       "minimum": 1,
+       "default": 200,
+       "title": "Limit"
+      }
      }
     ],
     "responses": {
@@ -4185,6 +7200,411 @@
         "schema": {}
        }
       }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/settings": {
+   "get": {
+    "tags": [
+     "settings & administration"
+    ],
+    "summary": "Get Settings View",
+    "operationId": "get_settings_view_api_v1_settings_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/settings/{key}": {
+   "put": {
+    "tags": [
+     "settings & administration"
+    ],
+    "summary": "Put Setting",
+    "operationId": "put_setting_api_v1_settings__key__put",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "key",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Key"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SettingIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "settings & administration"
+    ],
+    "summary": "Reset Setting",
+    "operationId": "reset_setting_api_v1_settings__key__delete",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "key",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Key"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/users": {
+   "get": {
+    "tags": [
+     "settings & administration"
+    ],
+    "summary": "List Users",
+    "operationId": "list_users_api_v1_users_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "settings & administration"
+    ],
+    "summary": "Create User",
+    "description": "Management accounts. Learner and instructor logins are linked to their records (see below).",
+    "operationId": "create_user_api_v1_users_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UserIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/users/for-student/{student_id}": {
+   "post": {
+    "tags": [
+     "settings & administration"
+    ],
+    "summary": "Login For Student",
+    "operationId": "login_for_student_api_v1_users_for_student__student_id__post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Student Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LinkIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/users/for-instructor/{instructor_id}": {
+   "post": {
+    "tags": [
+     "settings & administration"
+    ],
+    "summary": "Login For Instructor",
+    "operationId": "login_for_instructor_api_v1_users_for_instructor__instructor_id__post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "instructor_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Instructor Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LinkIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/users/{user_id}": {
+   "patch": {
+    "tags": [
+     "settings & administration"
+    ],
+    "summary": "Update User",
+    "operationId": "update_user_api_v1_users__user_id__patch",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "user_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "User Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UserPatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/users/{user_id}/reset-password": {
+   "post": {
+    "tags": [
+     "settings & administration"
+    ],
+    "summary": "Reset Password",
+    "description": "Sets a temporary password and signs the user out everywhere. Ask them to change it after signing in.",
+    "operationId": "reset_password_api_v1_users__user_id__reset_password_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "user_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "User Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ResetIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
      },
      "422": {
       "description": "Validation Error",
@@ -4247,9 +7667,22 @@
      "REDUCED_GRIP",
      "HEARING_IMPAIRMENT",
      "VISUAL_ACCESSIBILITY",
-     "POSTURE_SUPPORT"
+     "POSTURE_SUPPORT",
+     "PEDAL_REACH",
+     "SEAT_ADJUSTMENT",
+     "STEERING_REACH",
+     "OTHER"
     ],
     "title": "AccessibilityNeed"
+   },
+   "AdaptationCheck": {
+    "type": "string",
+    "enum": [
+     "OK",
+     "NEEDS_SERVICE",
+     "FAILED"
+    ],
+    "title": "AdaptationCheck"
    },
    "AdaptationIn": {
     "properties": {
@@ -4262,6 +7695,55 @@
      "adaptation"
     ],
     "title": "AdaptationIn"
+   },
+   "AdaptationInspectionIn": {
+    "properties": {
+     "inspected_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Inspected On"
+     },
+     "inspector_name": {
+      "type": "string",
+      "maxLength": 120,
+      "minLength": 3,
+      "title": "Inspector Name"
+     },
+     "result": {
+      "$ref": "#/components/schemas/AdaptationCheck"
+     },
+     "notes": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     },
+     "next_due_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Due On"
+     }
+    },
+    "type": "object",
+    "required": [
+     "inspected_on",
+     "inspector_name",
+     "result"
+    ],
+    "title": "AdaptationInspectionIn"
    },
    "AdaptationOut": {
     "properties": {
@@ -4320,7 +7802,8 @@
      "LUMBAR_SUPPORT",
      "AUTOMATIC_TRANSMISSION",
      "PANORAMIC_MIRRORS",
-     "VISUAL_INSTRUCTION_DISPLAY"
+     "VISUAL_INSTRUCTION_DISPLAY",
+     "TELESCOPIC_STEERING"
     ],
     "title": "AdaptationType"
    },
@@ -4384,57 +7867,6 @@
     ],
     "title": "ApplyItem"
    },
-   "AssessmentIn": {
-    "properties": {
-     "student_id": {
-      "type": "integer",
-      "title": "Student Id"
-     },
-     "skill": {
-      "$ref": "#/components/schemas/SkillCode"
-     },
-     "score": {
-      "type": "number",
-      "maximum": 100.0,
-      "minimum": 0.0,
-      "title": "Score"
-     },
-     "lesson_id": {
-      "anyOf": [
-       {
-        "type": "integer"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Lesson Id"
-     },
-     "notes": {
-      "anyOf": [
-       {
-        "type": "string",
-        "maxLength": 300
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Notes"
-     },
-     "source": {
-      "$ref": "#/components/schemas/AssessmentSource",
-      "default": "INSTRUCTOR"
-     }
-    },
-    "type": "object",
-    "required": [
-     "student_id",
-     "skill",
-     "score"
-    ],
-    "title": "AssessmentIn"
-   },
    "AssessmentSource": {
     "type": "string",
     "enum": [
@@ -4474,6 +7906,42 @@
        }
       ],
       "title": "Summary"
+     },
+     "observations": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 2000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Observations"
+     },
+     "weaknesses": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 1000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Weaknesses"
+     },
+     "recommended_practice": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 1000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Recommended Practice"
      },
      "skills": {
       "items": {
@@ -4570,6 +8038,118 @@
     ],
     "title": "Body_upload_api_v1_documents_upload_post"
    },
+   "Body_upload_photos_api_v1_inspections__inspection_id__photos_post": {
+    "properties": {
+     "files": {
+      "items": {
+       "type": "string",
+       "format": "binary",
+       "contentMediaType": "application/octet-stream"
+      },
+      "type": "array",
+      "title": "Files"
+     }
+    },
+    "type": "object",
+    "required": [
+     "files"
+    ],
+    "title": "Body_upload_photos_api_v1_inspections__inspection_id__photos_post"
+   },
+   "BookIn": {
+    "properties": {
+     "start_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Start At"
+     },
+     "instructor_id": {
+      "type": "integer",
+      "title": "Instructor Id"
+     },
+     "vehicle_id": {
+      "type": "integer",
+      "title": "Vehicle Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "start_at",
+     "instructor_id",
+     "vehicle_id"
+    ],
+    "title": "BookIn"
+   },
+   "BookingIn": {
+    "properties": {
+     "student_id": {
+      "type": "integer",
+      "title": "Student Id"
+     },
+     "enrollment_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Enrollment Id"
+     },
+     "test_type": {
+      "$ref": "#/components/schemas/TestType"
+     },
+     "scheduled_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Scheduled On"
+     },
+     "slot_time": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Slot Time"
+     },
+     "rto_office": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 80
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rto Office"
+     },
+     "application_no": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9/-]{3,40}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Application No"
+     }
+    },
+    "type": "object",
+    "required": [
+     "student_id",
+     "test_type",
+     "scheduled_on"
+    ],
+    "title": "BookingIn"
+   },
    "CancelIn": {
     "properties": {
      "reason": {
@@ -4577,6 +8157,12 @@
       "maxLength": 200,
       "minLength": 3,
       "title": "Reason"
+     },
+     "school_fault": {
+      "type": "boolean",
+      "title": "School Fault",
+      "description": "Office only: school-side cancellation. Never counted as used; the learner joins the recovery queue at priority 2.",
+      "default": false
      }
     },
     "type": "object",
@@ -4584,6 +8170,22 @@
      "reason"
     ],
     "title": "CancelIn"
+   },
+   "ClearIn": {
+    "properties": {
+     "note": {
+      "type": "string",
+      "maxLength": 300,
+      "minLength": 3,
+      "title": "Note",
+      "description": "What was repaired / checked (audited)"
+     }
+    },
+    "type": "object",
+    "required": [
+     "note"
+    ],
+    "title": "ClearIn"
    },
    "CourseIn": {
     "properties": {
@@ -4646,6 +8248,59 @@
       "type": "boolean",
       "title": "Includes Licence",
       "default": false
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "duration_weeks": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 104.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Duration Weeks"
+     },
+     "simulator_sessions": {
+      "type": "integer",
+      "maximum": 50.0,
+      "minimum": 0.0,
+      "title": "Simulator Sessions",
+      "default": 0
+     },
+     "pickup_option": {
+      "type": "string",
+      "pattern": "^(NONE|OPTIONAL|INCLUDED)$",
+      "title": "Pickup Option",
+      "default": "OPTIONAL"
+     },
+     "discount_percent": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 50.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Discount Percent",
+      "description": "Applied to the course fee at enrolment",
+      "default": "0"
      }
     },
     "type": "object",
@@ -4706,6 +8361,43 @@
      "is_active": {
       "type": "boolean",
       "title": "Is Active"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "duration_weeks": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Duration Weeks"
+     },
+     "simulator_sessions": {
+      "type": "integer",
+      "title": "Simulator Sessions",
+      "default": 0
+     },
+     "pickup_option": {
+      "type": "string",
+      "title": "Pickup Option",
+      "default": "OPTIONAL"
+     },
+     "discount_percent": {
+      "type": "string",
+      "title": "Discount Percent",
+      "default": "0"
      }
     },
     "type": "object",
@@ -4780,23 +8472,128 @@
        }
       ],
       "title": "Is Active"
+     },
+     "lesson_count": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 200.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lesson Count"
+     },
+     "lesson_minutes": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 180.0,
+        "minimum": 15.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lesson Minutes"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "duration_weeks": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 104.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Duration Weeks"
+     },
+     "simulator_sessions": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 50.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Simulator Sessions"
+     },
+     "pickup_option": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^(NONE|OPTIONAL|INCLUDED)$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pickup Option"
+     },
+     "discount_percent": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 50.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Discount Percent"
      }
     },
     "type": "object",
-    "title": "CoursePatch"
+    "title": "CoursePatch",
+    "description": "Changes apply to new enrolments; existing enrolments keep the lessons and fee they signed up for."
    },
-   "DecideIn": {
+   "CourseRequestIn": {
     "properties": {
-     "approve": {
-      "type": "boolean",
-      "title": "Approve"
+     "course_id": {
+      "type": "integer",
+      "title": "Course Id"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 300
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
      }
     },
     "type": "object",
     "required": [
-     "approve"
+     "course_id"
     ],
-    "title": "DecideIn"
+    "title": "CourseRequestIn"
    },
    "EnquiryIn": {
     "properties": {
@@ -5195,6 +8992,109 @@
     ],
     "title": "EnrollmentOut"
    },
+   "ExpenseCategory": {
+    "type": "string",
+    "enum": [
+     "FUEL",
+     "INSURANCE",
+     "RENT",
+     "UTILITIES",
+     "MARKETING",
+     "EQUIPMENT",
+     "OTHER"
+    ],
+    "title": "ExpenseCategory"
+   },
+   "ExpenseIn": {
+    "properties": {
+     "category": {
+      "$ref": "#/components/schemas/ExpenseCategory"
+     },
+     "amount": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 10000000.0,
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Amount"
+     },
+     "spent_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Spent On"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 300,
+      "minLength": 3,
+      "title": "Description"
+     },
+     "vehicle_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vehicle Id"
+     },
+     "litres": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 500.0,
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Litres"
+     },
+     "odometer_km": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Odometer Km"
+     },
+     "reference": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 64
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reference"
+     }
+    },
+    "type": "object",
+    "required": [
+     "category",
+     "amount",
+     "spent_on",
+     "description"
+    ],
+    "title": "ExpenseIn"
+   },
    "ExtraLessonsIn": {
     "properties": {
      "count": {
@@ -5240,6 +9140,57 @@
      "skill"
     ],
     "title": "FailureReasonIn"
+   },
+   "FeedbackIn": {
+    "properties": {
+     "summary": {
+      "type": "string",
+      "maxLength": 2000,
+      "minLength": 3,
+      "title": "Summary"
+     },
+     "observations": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 2000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Observations"
+     },
+     "weaknesses": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 1000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Weaknesses"
+     },
+     "recommended_practice": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 1000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Recommended Practice"
+     }
+    },
+    "type": "object",
+    "required": [
+     "summary"
+    ],
+    "title": "FeedbackIn"
    },
    "FineIn": {
     "properties": {
@@ -5344,6 +9295,60 @@
     ],
     "title": "IncidentIn"
    },
+   "InspectionIn": {
+    "properties": {
+     "items": {
+      "additionalProperties": {
+       "$ref": "#/components/schemas/ItemIn"
+      },
+      "type": "object",
+      "title": "Items"
+     },
+     "fuel_level_pct": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 100.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fuel Level Pct"
+     },
+     "odometer_km": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 2000000.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Odometer Km"
+     },
+     "remarks": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 2000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Remarks"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items"
+    ],
+    "title": "InspectionIn"
+   },
    "InstructorIn": {
     "properties": {
      "full_name": {
@@ -5365,6 +9370,19 @@
        }
       ],
       "title": "Licence No"
+     },
+     "experience_years": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 60.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Experience Years"
      },
      "can_teach_car": {
       "type": "boolean",
@@ -5471,6 +9489,57 @@
     ],
     "title": "InstructorIn"
    },
+   "InstructorLeaveIn": {
+    "properties": {
+     "start_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Start Date"
+     },
+     "end_date": {
+      "type": "string",
+      "format": "date",
+      "title": "End Date"
+     },
+     "reason": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 3,
+      "title": "Reason"
+     },
+     "details": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 1000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Details"
+     },
+     "instructor_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Instructor Id",
+      "description": "Office only: apply on an instructor's behalf"
+     }
+    },
+    "type": "object",
+    "required": [
+     "start_date",
+     "end_date",
+     "reason"
+    ],
+    "title": "InstructorLeaveIn"
+   },
    "InstructorOut": {
     "properties": {
      "id": {
@@ -5506,6 +9575,17 @@
        }
       ],
       "title": "Licence No"
+     },
+     "experience_years": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Experience Years"
      },
      "can_teach_car": {
       "type": "boolean",
@@ -5575,7 +9655,8 @@
      "per_lesson_pay",
      "is_demo"
     ],
-    "title": "InstructorOut"
+    "title": "InstructorOut",
+    "description": "Management view: every field."
    },
    "InstructorPatch": {
     "properties": {
@@ -5589,6 +9670,31 @@
        }
       ],
       "title": "Phone"
+     },
+     "licence_no": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^[A-Z0-9/-]{6,32}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Licence No"
+     },
+     "experience_years": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 60.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Experience Years"
      },
      "can_teach_car": {
       "anyOf": [
@@ -5677,6 +9783,86 @@
     },
     "type": "object",
     "title": "InstructorPatch"
+   },
+   "ItemIn": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "pattern": "^(OK|ATTENTION|FAIL)$",
+      "title": "Status"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 300
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "type": "object",
+    "required": [
+     "status"
+    ],
+    "title": "ItemIn"
+   },
+   "JoinIn": {
+    "properties": {
+     "enrollment_id": {
+      "type": "integer",
+      "title": "Enrollment Id"
+     },
+     "source": {
+      "$ref": "#/components/schemas/QueueSource",
+      "default": "WAITLIST"
+     },
+     "preferred_hours": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "integer"
+        },
+        "type": "array",
+        "maxItems": 14
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Preferred Hours"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 300
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "type": "object",
+    "required": [
+     "enrollment_id"
+    ],
+    "title": "JoinIn"
+   },
+   "LeaveStatus": {
+    "type": "string",
+    "enum": [
+     "PENDING",
+     "APPROVED",
+     "REJECTED",
+     "CANCELLED"
+    ],
+    "title": "LeaveStatus"
    },
    "LessonIn": {
     "properties": {
@@ -5791,6 +9977,17 @@
       ],
       "title": "Cancel Reason"
      },
+     "cancel_category": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cancel Category"
+     },
      "support_notes": {
       "anyOf": [
        {
@@ -5801,6 +9998,39 @@
        }
       ],
       "title": "Support Notes"
+     },
+     "pickup_lat": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pickup Lat"
+     },
+     "pickup_lng": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pickup Lng"
+     },
+     "pickup_address": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pickup Address"
      },
      "student_name": {
       "anyOf": [
@@ -5834,6 +10064,17 @@
        }
       ],
       "title": "Vehicle Code"
+     },
+     "vehicle_registration": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vehicle Registration"
      }
     },
     "type": "object",
@@ -5925,6 +10166,27 @@
     },
     "type": "object",
     "title": "LicenceIn"
+   },
+   "LinkIn": {
+    "properties": {
+     "email": {
+      "type": "string",
+      "format": "email",
+      "title": "Email"
+     },
+     "password": {
+      "type": "string",
+      "maxLength": 128,
+      "minLength": 8,
+      "title": "Password"
+     }
+    },
+    "type": "object",
+    "required": [
+     "email",
+     "password"
+    ],
+    "title": "LinkIn"
    },
    "LocationIn": {
     "properties": {
@@ -6128,6 +10390,14 @@
       "type": "string",
       "title": "Role"
      },
+     "dashboard": {
+      "type": "string",
+      "title": "Dashboard"
+     },
+     "home": {
+      "type": "string",
+      "title": "Home"
+     },
      "student_id": {
       "anyOf": [
        {
@@ -6156,7 +10426,9 @@
      "id",
      "email",
      "full_name",
-     "role"
+     "role",
+     "dashboard",
+     "home"
     ],
     "title": "MeOut"
    },
@@ -6213,6 +10485,22 @@
        }
       ],
       "title": "Preferred Instructor Id"
+     },
+     "available_hours": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "integer"
+        },
+        "type": "array",
+        "maxItems": 24
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Available Hours",
+      "description": "Start hours the learner can make"
      }
     },
     "type": "object",
@@ -6221,6 +10509,28 @@
      "preferred_start"
     ],
     "title": "OptimizeRequestIn"
+   },
+   "PasswordIn": {
+    "properties": {
+     "current_password": {
+      "type": "string",
+      "maxLength": 128,
+      "minLength": 6,
+      "title": "Current Password"
+     },
+     "new_password": {
+      "type": "string",
+      "maxLength": 128,
+      "minLength": 8,
+      "title": "New Password"
+     }
+    },
+    "type": "object",
+    "required": [
+     "current_password",
+     "new_password"
+    ],
+    "title": "PasswordIn"
    },
    "PaymentIn": {
     "properties": {
@@ -6285,6 +10595,7 @@
      "COURSE_FEE",
      "EXTRA_LESSON",
      "TEST_FEE",
+     "LICENCE_ASSISTANCE",
      "OTHER"
     ],
     "title": "PaymentPurpose"
@@ -6324,13 +10635,31 @@
        "$ref": "#/components/schemas/AccessibilityNeed"
       },
       "type": "array",
-      "maxItems": 7,
+      "maxItems": 11,
       "minItems": 1,
       "title": "Needs"
+     },
+     "other_details": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 300
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Other Details",
+      "description": "Learner's own description (needed for OTHER)"
      },
      "visual_instructions": {
       "type": "boolean",
       "title": "Visual Instructions",
+      "default": false
+     },
+     "written_instructions": {
+      "type": "boolean",
+      "title": "Written Instructions",
       "default": false
      },
      "notes": {
@@ -6353,6 +10682,15 @@
      "needs"
     ],
     "title": "ProfileIn"
+   },
+   "QueueSource": {
+    "type": "string",
+    "enum": [
+     "SICK_LEAVE",
+     "SCHOOL_MISSED",
+     "WAITLIST"
+    ],
+    "title": "QueueSource"
    },
    "RecommendIn": {
     "properties": {
@@ -6420,6 +10758,56 @@
     ],
     "title": "RecommendIn"
    },
+   "RefundIn": {
+    "properties": {
+     "payment_id": {
+      "type": "integer",
+      "title": "Payment Id"
+     },
+     "amount": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 1000000.0,
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Amount"
+     },
+     "method": {
+      "$ref": "#/components/schemas/PaymentMethod"
+     },
+     "reason": {
+      "type": "string",
+      "maxLength": 300,
+      "minLength": 3,
+      "title": "Reason"
+     },
+     "reference": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9/_-]{3,64}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reference"
+     }
+    },
+    "type": "object",
+    "required": [
+     "payment_id",
+     "amount",
+     "method",
+     "reason"
+    ],
+    "title": "RefundIn"
+   },
    "RescheduleIn": {
     "properties": {
      "start_at": {
@@ -6456,6 +10844,21 @@
     ],
     "title": "RescheduleIn"
    },
+   "ResetIn": {
+    "properties": {
+     "new_password": {
+      "type": "string",
+      "maxLength": 128,
+      "minLength": 8,
+      "title": "New Password"
+     }
+    },
+    "type": "object",
+    "required": [
+     "new_password"
+    ],
+    "title": "ResetIn"
+   },
    "ResolveIn": {
     "properties": {
      "note": {
@@ -6484,6 +10887,16 @@
      "note"
     ],
     "title": "ResolveIn"
+   },
+   "RoleName": {
+    "type": "string",
+    "enum": [
+     "ADMIN",
+     "STAFF",
+     "INSTRUCTOR",
+     "STUDENT"
+    ],
+    "title": "RoleName"
    },
    "SegmentIn": {
     "properties": {
@@ -6605,6 +11018,50 @@
      "allowed_vehicle_types"
     ],
     "title": "SegmentIn"
+   },
+   "SettingIn": {
+    "properties": {
+     "value": {
+      "title": "Value"
+     }
+    },
+    "type": "object",
+    "required": [
+     "value"
+    ],
+    "title": "SettingIn"
+   },
+   "SickIn": {
+    "properties": {
+     "lesson_id": {
+      "type": "integer",
+      "title": "Lesson Id"
+     },
+     "reason": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 3,
+      "title": "Reason"
+     },
+     "details": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 1000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Details"
+     }
+    },
+    "type": "object",
+    "required": [
+     "lesson_id",
+     "reason"
+    ],
+    "title": "SickIn"
    },
    "SkillCode": {
     "type": "string",
@@ -7206,6 +11663,74 @@
     ],
     "title": "UnavailableIn"
    },
+   "UserIn": {
+    "properties": {
+     "email": {
+      "type": "string",
+      "format": "email",
+      "title": "Email"
+     },
+     "full_name": {
+      "type": "string",
+      "title": "Full Name"
+     },
+     "role": {
+      "$ref": "#/components/schemas/RoleName"
+     },
+     "password": {
+      "type": "string",
+      "maxLength": 128,
+      "minLength": 8,
+      "title": "Password"
+     }
+    },
+    "type": "object",
+    "required": [
+     "email",
+     "full_name",
+     "role",
+     "password"
+    ],
+    "title": "UserIn"
+   },
+   "UserPatch": {
+    "properties": {
+     "full_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Full Name"
+     },
+     "is_active": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Is Active"
+     },
+     "role": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/RoleName"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "title": "UserPatch"
+   },
    "ValidationError": {
     "properties": {
      "loc": {
@@ -7404,6 +11929,17 @@
       "type": "integer",
       "title": "Odometer Km"
      },
+     "fuel_level_pct": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fuel Level Pct"
+     },
      "fleet_status": {
       "$ref": "#/components/schemas/FleetStatus"
      },
@@ -7413,6 +11949,17 @@
      "health_score": {
       "type": "integer",
       "title": "Health Score"
+     },
+     "display_status": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Display Status"
      },
      "last_service_on": {
       "anyOf": [
@@ -7541,6 +12088,32 @@
       ],
       "title": "Odometer Km"
      },
+     "fuel_level_pct": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 100.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fuel Level Pct"
+     },
+     "make_model": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 80,
+        "minLength": 2
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Make Model"
+     },
      "insurance_expires_on": {
       "anyOf": [
        {
@@ -7613,6 +12186,16 @@
     ],
     "title": "VehicleType"
    },
+   "VerificationStatus": {
+    "type": "string",
+    "enum": [
+     "DRAFT",
+     "PENDING",
+     "VERIFIED",
+     "REJECTED"
+    ],
+    "title": "VerificationStatus"
+   },
    "VerifyAdaptationIn": {
     "properties": {
      "verified_by": {
@@ -7654,6 +12237,70 @@
     ],
     "title": "VerifySegIn"
    },
+   "app__api__v1__accessibility__AssessmentIn": {
+    "properties": {
+     "assessor_name": {
+      "type": "string",
+      "maxLength": 120,
+      "minLength": 3,
+      "title": "Assessor Name"
+     },
+     "assessor_qualification": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 120
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Assessor Qualification"
+     },
+     "assessed_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Assessed On"
+     },
+     "recommended_adaptations": {
+      "items": {
+       "$ref": "#/components/schemas/AdaptationType"
+      },
+      "type": "array",
+      "maxItems": 9,
+      "title": "Recommended Adaptations"
+     },
+     "notes": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 2000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     },
+     "document_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Document Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "assessor_name",
+     "assessed_on"
+    ],
+    "title": "AssessmentIn"
+   },
    "app__api__v1__accessibility__VerifyIn": {
     "properties": {
      "approve": {
@@ -7672,7 +12319,7 @@
        "$ref": "#/components/schemas/AdaptationType"
       },
       "type": "array",
-      "maxItems": 8,
+      "maxItems": 9,
       "title": "Required Adaptations"
      },
      "requires_accessibility_certified_instructor": {
@@ -7753,6 +12400,95 @@
      "approve"
     ],
     "title": "VerifyIn"
+   },
+   "app__api__v1__leave__DecideIn": {
+    "properties": {
+     "approve": {
+      "type": "boolean",
+      "title": "Approve"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 300
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "type": "object",
+    "required": [
+     "approve"
+    ],
+    "title": "DecideIn"
+   },
+   "app__api__v1__routes__DecideIn": {
+    "properties": {
+     "approve": {
+      "type": "boolean",
+      "title": "Approve"
+     }
+    },
+    "type": "object",
+    "required": [
+     "approve"
+    ],
+    "title": "DecideIn"
+   },
+   "app__api__v1__skills__AssessmentIn": {
+    "properties": {
+     "student_id": {
+      "type": "integer",
+      "title": "Student Id"
+     },
+     "skill": {
+      "$ref": "#/components/schemas/SkillCode"
+     },
+     "score": {
+      "type": "number",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Score"
+     },
+     "lesson_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lesson Id"
+     },
+     "notes": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 300
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     },
+     "source": {
+      "$ref": "#/components/schemas/AssessmentSource",
+      "default": "INSTRUCTOR"
+     }
+    },
+    "type": "object",
+    "required": [
+     "student_id",
+     "skill",
+     "score"
+    ],
+    "title": "AssessmentIn"
    }
   },
   "securitySchemes": {

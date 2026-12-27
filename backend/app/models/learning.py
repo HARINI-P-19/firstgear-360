@@ -43,6 +43,7 @@ class Lesson(TimestampMixin, Base):
     allocation_source: Mapped[AllocationSource] = mapped_column(pg_enum(AllocationSource), default=AllocationSource.MANUAL, nullable=False)
     cancelled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     cancel_reason: Mapped[str | None] = mapped_column(String(200))
+    cancel_category: Mapped[str | None] = mapped_column(String(16))  # STUDENT | SICK_LEAVE | SCHOOL
     created_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     support_notes: Mapped[str | None] = mapped_column(Text)  # lesson-specific accessibility support
 
@@ -71,6 +72,9 @@ class LessonFeedback(TimestampMixin, Base):
     lesson_id: Mapped[int] = mapped_column(ForeignKey("lessons.id", ondelete="CASCADE"), unique=True, nullable=False)
     instructor_id: Mapped[int] = mapped_column(ForeignKey("instructors.id"), nullable=False)
     summary: Mapped[str] = mapped_column(Text, nullable=False)
+    observations: Mapped[str | None] = mapped_column(Text)
+    weaknesses: Mapped[str | None] = mapped_column(Text)
+    recommended_practice: Mapped[str | None] = mapped_column(Text)
     route_recommendation_id: Mapped[int | None] = mapped_column(ForeignKey("route_recommendations.id"))
 
 
@@ -141,15 +145,21 @@ class AccessibilityProfile(TimestampMixin, Base):
     student_id: Mapped[int] = mapped_column(ForeignKey("students.id", ondelete="CASCADE"), unique=True, nullable=False)
     consent_given: Mapped[bool] = mapped_column(Boolean, nullable=False)
     consent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    needs: Mapped[list] = mapped_column(JSON, nullable=False)  # list[AccessibilityNeed]
     required_adaptations: Mapped[list] = mapped_column(JSON, nullable=False)  # list[AdaptationType], set by verifier
     requires_accessibility_certified_instructor: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     visual_instructions: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    written_instructions: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false", nullable=False)
     notes: Mapped[str | None] = mapped_column(Text)  # minimal, need-to-know only
     status: Mapped[VerificationStatus] = mapped_column(pg_enum(VerificationStatus), default=VerificationStatus.PENDING, nullable=False)
     verified_by_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     verifier_name: Mapped[str | None] = mapped_column(String(120))  # qualified professional
     verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    requirements: Mapped[list["AccessibilityRequirement"]] = relationship(  # noqa: F821
+        "AccessibilityRequirement", cascade="all, delete-orphan", lazy="selectin", order_by="AccessibilityRequirement.need")
+
+    @property
+    def needs(self) -> list[str]:
+        return [r.need.value for r in self.requirements]
 
 
 class RouteSegment(TimestampMixin, Base):

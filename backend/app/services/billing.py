@@ -1,13 +1,15 @@
-"""GST invoices. Course prices are treated as GST-INCLUSIVE consumer prices (documented assumption):
+"""GST invoices. Numbers come from an atomic per-financial-year counter (FG/2026-27/00001), so two invoices
+issued at the same moment can never share a number. Course prices are treated as GST-INCLUSIVE consumer prices (documented assumption):
 taxable = total / (1 + rate); CGST = SGST = (total - taxable) / 2 (intra-state supply). Rounded to paise."""
-from datetime import datetime
+from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 
-from sqlalchemy import func, select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from app.core.config import get_settings
-from app.models import Enrollment, Invoice
+from app.core import rules
+from app.core.time import today_local
+from app.models import Enrollment, Invoice, InvoiceCounter
 from app.services.booking import extra_lesson_price
 
 P = Decimal("0.01")
@@ -21,14 +23,22 @@ def gst_split(total: Decimal, rate_percent: Decimal) -> dict:
     return {"taxable_value": taxable, "cgst": cgst, "sgst": tax - cgst, "total": total}
 
 
+def financial_year(d: date) -> str:
+    """Indian financial year, April to March: 2026-04-01 .. 2027-03-31 -> '2026-27'."""
+    y = d.year if d.month >= 4 else d.year - 1
+    return f"{y}-{str(y + 1)[-2:]}"
+
+
 def next_invoice_no(db: Session) -> str:
-    year = datetime.now().year
-    n = db.scalar(select(func.count()).select_from(Invoice).where(Invoice.invoice_no.like(f"FG/{year}/%"))) + 1
-    return f"FG/{year}/{n:05d}"
+    fy = financial_year(today_local())
+    stmt = insert(InvoiceCounter).values(financial_year=fy, last_no=1).on_conflict_do_update(
+        index_elements=[InvoiceCounter.financial_year], set_={"last_no": InvoiceCounter.last_no + 1}).returning(InvoiceCounter.last_no)
+    n = db.execute(stmt).scalar_one()
+    return f"FG/{fy}/{n:05d}"
 
 
 def build_invoice(db: Session, enrollment: Enrollment) -> Invoice:
-    rate = get_settings().gst_rate_percent
+    rate = rules.get("gst_rate_percent")
     items = [{"description": f"{enrollment.course.name} ({enrollment.lessons_included} lessons)", "qty": 1,
               "amount": str(Decimal(enrollment.fee_total).quantize(P))}]
     if enrollment.extra_lessons_purchased:

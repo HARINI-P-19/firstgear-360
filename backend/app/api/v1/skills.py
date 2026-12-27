@@ -6,7 +6,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.deps import ANY, TEACHING, ensure_student_access, get_or_404, require_roles
+from app.core import rules
+from app.core.deps import ANY, OFFICE, TEACHING, ensure_student_access, get_or_404, require_roles
 from app.models import LearnerSkill, SkillAssessment, Student, TestFailureReason, TestResult, User
 from app.models.enums import AssessmentSource, SkillCode, TestOutcome, TestType
 from app.services import skills as skill_svc, failure_intel
@@ -27,8 +28,11 @@ class AssessmentIn(BaseModel):
 @router.post("/skills/assessment", status_code=201)
 def add_assessment(body: AssessmentIn, db: Session = Depends(get_db), user: User = Depends(require_roles(*TEACHING))):
     get_or_404(db, Student, body.student_id)
+    ensure_student_access(db, user, body.student_id)  # instructors: only learners they teach
     if body.source == AssessmentSource.RTO_DERIVED:
         raise HTTPException(422, "Official RTO results are recorded through /tests/results")
+    if body.source != AssessmentSource.INSTRUCTOR:
+        raise HTTPException(422, "Only instructor assessments can be recorded through the API; demo data comes from the seed script")
     cur = skill_svc.record(db, student_id=body.student_id, skill=body.skill, score=body.score, source=body.source,
                            assessor_user_id=user.id, lesson_id=body.lesson_id, notes=body.notes)
     audit(db, user.id, "skill.assessed", "student", body.student_id, skill=body.skill.value, score=body.score)
@@ -56,6 +60,7 @@ class LevelIn(BaseModel):
 @router.post("/skills/{student_id}/level")
 def set_level(student_id: int, body: LevelIn, db: Session = Depends(get_db), user: User = Depends(require_roles(*TEACHING))):
     """Instructor approval for progression (required for level 4, e.g. steep hill starts)."""
+    ensure_student_access(db, user, student_id)
     ls = db.scalar(select(LearnerSkill).where(LearnerSkill.student_id == student_id, LearnerSkill.skill == body.skill))
     if ls is None:
         raise HTTPException(409, "Assess the skill at least once before setting a level")
@@ -88,9 +93,11 @@ class TestResultIn(BaseModel):
 
 
 @router.post("/tests/results", status_code=201)
-def record_result(body: TestResultIn, db: Session = Depends(get_db), user: User = Depends(require_roles(*TEACHING))):
+def record_result(body: TestResultIn, db: Session = Depends(get_db), user: User = Depends(require_roles(*OFFICE))):
+    """Official RTO outcome: recorded by the office from the RTO's result, never by an instructor or a model."""
     from datetime import timedelta
-    from app.core.config import get_settings
+    from app.models import TestBooking
+    from app.models.enums import TestBookingStatus
     get_or_404(db, Student, body.student_id)
     if body.test_date > date.today():
         raise HTTPException(422, "Test date cannot be in the future")
@@ -101,7 +108,7 @@ def record_result(body: TestResultIn, db: Session = Depends(get_db), user: User 
     attempts = db.scalars(select(TestResult).where(TestResult.student_id == body.student_id, TestResult.test_type == body.test_type)).all()
     if any(a.outcome == TestOutcome.PASS for a in attempts):
         raise HTTPException(409, "Student already passed this test")
-    retest = body.test_date + timedelta(days=get_settings().retest_wait_days) if body.outcome == TestOutcome.FAIL else None
+    retest = body.test_date + timedelta(days=rules.get("retest_wait_days")) if body.outcome == TestOutcome.FAIL else None
     if body.retest_scheduled_on and retest and body.retest_scheduled_on < retest:
         raise HTTPException(422, f"Retest cannot be before {retest}")
     r = TestResult(student_id=body.student_id, enrollment_id=body.enrollment_id, test_type=body.test_type,
@@ -110,6 +117,10 @@ def record_result(body: TestResultIn, db: Session = Depends(get_db), user: User 
                    recorded_by=user.id, failure_reasons=[TestFailureReason(**f.model_dump()) for f in body.failure_reasons])
     db.add(r)
     db.flush()
+    bk = db.scalar(select(TestBooking).where(TestBooking.student_id == body.student_id, TestBooking.test_type == body.test_type,
+                                             TestBooking.scheduled_on == body.test_date, TestBooking.status == TestBookingStatus.BOOKED))
+    if bk:
+        bk.status, bk.test_result_id = TestBookingStatus.ATTENDED, r.id
     audit(db, user.id, "test.recorded", "test_result", r.id, outcome=body.outcome.value, attempt=r.attempt_no)
     db.commit()
     return {"id": r.id, "attempt_no": r.attempt_no, "outcome": r.outcome.value, "retest_eligible_on": r.retest_eligible_on}
@@ -137,3 +148,15 @@ def cohort_insights(db: Session = Depends(get_db), _: User = Depends(require_rol
     return {"failure_reasons": [{"skill": s.value, "count": c, "avg_severity": round(float(a), 2)} for s, c, a in rows],
             "driving_tests": len(driving), "first_attempts": len(first),
             "first_attempt_pass_rate": round(100 * sum(r.outcome == TestOutcome.PASS for r in first) / len(first), 1) if first else None}
+
+
+@router.get("/tests/results")
+def list_results(student_id: int, db: Session = Depends(get_db), user: User = Depends(require_roles(*ANY))):
+    """Official RTO results only (internal assessments live under /skills)."""
+    ensure_student_access(db, user, student_id)
+    rows = db.scalars(select(TestResult).where(TestResult.student_id == student_id).order_by(TestResult.test_date.desc(), TestResult.id.desc()))
+    return [{"id": r.id, "test_type": r.test_type.value, "attempt_no": r.attempt_no, "test_date": r.test_date, "outcome": r.outcome.value,
+             "rto_office": r.rto_office, "examiner_remarks": r.examiner_remarks, "retest_eligible_on": r.retest_eligible_on,
+             "retest_scheduled_on": r.retest_scheduled_on, "source": "OFFICIAL_RTO",
+             "failure_reasons": [{"skill": f.skill.value, "severity": f.severity, "description": f.description} for f in r.failure_reasons]}
+            for r in rows]
